@@ -96,6 +96,9 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 40px;display:grid;grid-tem
 .pl-wrap{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:470px;touch-action:none;user-select:none;-webkit-user-select:none}
 .pl-wrap svg{display:block;width:100%;height:100%;cursor:crosshair}
 .pl-wrap.pan svg{cursor:grabbing}
+.pl-wrap.zmode svg{cursor:cell}
+#zoneBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.contact{margin-top:8px;padding:9px 12px;border-radius:8px;background:var(--bad-soft,#fbe9df);color:var(--bad);font-size:14px;line-height:1.45}
 .pl-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .pl-zoom button{width:36px;height:36px;border-radius:8px;border:1px solid #c8d1da;background:#fff;color:#18212b;font-size:18px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pl-zoom button:hover{border-color:var(--accent)}
@@ -222,9 +225,10 @@ button,input,select{color:inherit}
   <!-- Étape 1 : où ? -->
   <section class="card step plancard" id="planCard">
     <h2><span class="num">1</span>Où sera posé l'équipement ?</h2>
-    <p class="intro">Cliquez sur le plan à l'endroit prévu. L'appli repère toute seule s'il tombe sur un caniveau, au-dessus d'une galerie technique ou sur le sol.</p>
+    <p class="intro">Cliquez sur le plan à l'endroit prévu, ou <b>tracez la zone</b> occupée par l'équipement. L'appli repère toute seule s'il tombe sur un caniveau, au-dessus d'une galerie technique ou sur le sol.</p>
     <div class="ptools">
       <select id="goHall" aria-label="Aller à un hall"><option value="">Aller à un hall…</option></select>
+      <button class="btn small sec" id="zoneBtn" type="button" aria-pressed="false" title="Faites glisser sur le plan pour dessiner l'emprise de l'équipement">▭ Tracer une zone</button>
       <span class="sp"></span>
       <button class="btn small" id="fsBtn" type="button">⛶ Plein écran</button>
     </div>
@@ -468,7 +472,9 @@ let ref = {plaques:[],lieux:[]};
 let state = {poids:0, appuis:4, lieu:null, lieuManuel:false, plaque:"Sans plaque", auto:true};
 let pied={L:100,l:100};
 let eq={L:0,W:0};          // dimensions de l'équipement vu de dessus (m), facultatif
-let pos=null;              // position sur le plan : {x,y,a} en mètres et degrés
+let pos=null;              // position sur le plan : {x,y,a} en mètres et degrés (+ zone:true si l'emprise a été tracée)
+let zoneMode=false;        // mode « Tracer une zone » actif
+const CONTACT="Hervé Desgranges ou Yoann Thevenon";
 const NONE="Sans plaque";
 function plates(){ return [{ref:NONE,dim:pied.L+"x"+pied.l,surf:pied.L*pied.l/10000,poids:0,none:true}].concat(ref.plaques); }
 const $=id=>document.getElementById(id);
@@ -548,7 +554,15 @@ function analyse(p){
     return {x,y,q,zone,proche,lieu:lieuDeZone(zone==="regard"?"caniveau":zone)};
   });
   const pire = ap.reduce((m,a)=>!m||a.lieu.lim<m.lieu.lim?a:m,null);
-  return {ap, lieu:pire.lieu, avecDim, n:ap.length, hall:hallEn(pos.x,pos.y)};
+  let lieu=pire.lieu, zz=null;
+  if(pos.zone && avecDim){
+    const zq=quadAt(pos.x,pos.y,eq.L/2,eq.W/2,pos.a);
+    const g=touche(zq,GAL), k=touche(zq,CAN), rg=!k&&touche(zq,REG);
+    zz = g&&(k||rg) ? (lieuDeZone("galerie").lim<=lieuDeZone("caniveau").lim?"galerie":"caniveau") : g?"galerie":k?"caniveau":rg?"regard":"sol";
+    const zl=lieuDeZone(zz==="regard"?"caniveau":zz);
+    if(zl && zl.lim<lieu.lim) lieu=zl;
+  }
+  return {ap, lieu, avecDim, n:ap.length, hall:hallEn(pos.x,pos.y), zz};
 }
 function evalPlate(p){
   let an=null, lieu;
@@ -594,6 +608,8 @@ function renderZone(cur){
   else { const parts=[]; if(cnt.galerie) parts.push(`${cnt.galerie} au-dessus d'une galerie`); if(cnt.caniveau) parts.push(`${cnt.caniveau} sur un caniveau`); if(cnt.regard) parts.push(`${cnt.regard} sur une trappe ou un regard (compté comme caniveau)`); if(cnt.sol) parts.push(`${cnt.sol} sur le sol courant`);
     h += parts.length>1 ? `${an.n} appuis : ${parts.join(", ")}. On retient le plus défavorable → <b>${esc(an.lieu.nom)}</b> (${fmt(an.lieu.lim)} kg/m²).`
       : `${an.n>1?"les "+an.n+" appuis sont":"l'appui est"} ${ZNOM[an.ap[0].zone]} → limite ${esc(an.lieu.nom)} : <b>${fmt(an.lieu.lim)} kg/m²</b>.`; }
+  if(an.zz){ const zt={galerie:"passe au-dessus d'une galerie technique",caniveau:"touche un caniveau",regard:"touche une trappe ou un regard",sol:"est entièrement sur le sol courant"}[an.zz];
+    h += `<div class="sub">▭ Zone tracée de ${fmt(eq.L,1)} × ${fmt(eq.W,1)} m : elle ${zt}.${an.zz!=="sol"?" Par sécurité, on retient la limite la plus faible trouvée dans toute la zone.":""}</div>`; }
   const pr=an.ap.find(a=>a.proche);
   if(pr) h += `<div class="sub">⚠ ${an.avecDim?"Un appui est":"Le repère est"} à moins d'1 m ${pr.proche==="galerie"?"d'une galerie":pr.proche==="regard"?"d'une trappe ou d'un regard":"d'un caniveau"} : vérifiez sur place (le plan est précis à environ 0,5 m près).</div>`;
   if(!an.avecDim) h += `<div class="sub">Indiquez les dimensions de l'équipement (étape 2) pour vérifier chaque appui.</div>`;
@@ -660,9 +676,9 @@ function render(){
     if(isFinite(cible) && cible>state.appuis && cible<=60) sols.push({tx:`Répartir sur <b>${cible} appuis</b> au lieu de ${state.appuis}${state.auto?"":" avec la "+esc(p.ref)}`, bt:"Appliquer", fn:()=>{state.appuis=cible;$("appuis").value=cible;render();}});
     const zz=zoneDeLieu(lieu), sol=lieuDeZone("sol");
     if(an && zz!=="sol" && sol && sol.lim>lieu.lim) sols.push({tx:`Décaler l'équipement hors ${zz==="galerie"?"de la galerie":"du caniveau"} : sur le sol courant la limite passe à ${fmt(sol.lim)} kg/m²`, bt:"Voir le plan", fn:()=>{ zoomSur(pos.x,pos.y,60); $("planCard").scrollIntoView({behavior:"smooth",block:"start"}); }});
-    if(st==="bad" && !sols.length) sols.push({tx:"Aucune plaque ne suffit : demandez une étude au service Bâtiment."});
   }
-  $("sols").innerHTML = sols.length ? `<div class="t">${st==="bad"?"Comment faire passer ?":"Pour garder de la marge :"}</div>`+sols.map((s,i)=>`<div class="sol"><span class="tx">${s.tx}</span>${s.bt?`<button class="btn small sec" data-sol="${i}">${s.bt}</button>`:""}</div>`).join("") : "";
+  const contact = st==="bad" ? `<div class="contact">${sols.length?"Si aucune de ces solutions n'est possible":"Aucune solution ne convient"} : contactez <b>${CONTACT}</b> (service Bâtiment).</div>` : "";
+  $("sols").innerHTML = (sols.length ? `<div class="t">${st==="bad"?"Comment faire passer ?":"Pour garder de la marge :"}</div>`+sols.map((s,i)=>`<div class="sol"><span class="tx">${s.tx}</span>${s.bt?`<button class="btn small sec" data-sol="${i}">${s.bt}</button>`:""}</div>`).join("") : "") + contact;
   $("sols").querySelectorAll("[data-sol]").forEach(b=>b.onclick=()=>sols[+b.dataset.sol].fn());
 
   // recommandation texte (détails techniques et rapport PDF)
@@ -681,6 +697,7 @@ function render(){
     html = "Pour respecter la limite : "+parts.join(", ")+".";
   }
   html=html.replace("passer à la plaque <b>Sans plaque</b>","poser <b>sans plaque</b>").replace("Une plaque plus légère suffit : <b>Sans plaque</b>","Pas besoin de plaque : <b>sans plaque</b> suffit").replace("garder la Sans plaque avec","rester sans plaque avec").replace("La plaque <b>Sans plaque</b> est la plus légère qui convient","Pas besoin de plaque : <b>sans plaque</b> suffit");
+  if(st==="bad") html += ` Si aucune solution ne convient : contactez <b>${CONTACT}</b> (service Bâtiment).`;
   $("reco").innerHTML = html;
 
   // tableau comparatif
@@ -761,7 +778,7 @@ function zoomAt(f,px,py){ const r=wrap.getBoundingClientRect(); const wx=vb.x+px
   const nw=Math.max(8,Math.min(1000,vb.w*f)); const k=nw/vb.w; vb.x=wx-(wx-vb.x)*k; vb.y=wy-(wy-vb.y)*k; vb.w=nw; applyVB(); }
 function zoomSur(x,y,w){ vb.w=w; const r=wrap.getBoundingClientRect(); vb.h=w*r.height/(r.width||1); vb.x=x-vb.w/2; vb.y=y-vb.h/2; applyVB(); }
 function toWorld(cx,cy){ const r=wrap.getBoundingClientRect(); return [vb.x+(cx-r.left)/r.width*vb.w, vb.y+(cy-r.top)/r.height*vb.h]; }
-function tip(){ $("plTip").style.display = pos ? "none" : ""; $("plTip").textContent = !PLAN ? "Chargement du plan…" : pos ? "Faites glisser le repère pour déplacer l'équipement · cliquez ailleurs pour le reposer" : "👆 Cliquez à l'endroit prévu · molette ou 2 doigts pour zoomer · glisser pour se déplacer"; }
+function tip(){ $("plTip").style.display = pos&&!zoneMode ? "none" : ""; $("plTip").textContent = !PLAN ? "Chargement du plan…" : zoneMode ? "▭ Appuyez puis faites glisser pour dessiner la zone de l'équipement (coin à coin) · Échap pour annuler" : pos ? "Faites glisser le repère pour déplacer l'équipement · cliquez ailleurs pour le reposer" : "👆 Cliquez à l'endroit prévu · molette ou 2 doigts pour zoomer · glisser pour se déplacer"; }
 
 function drawEq(cur, vueSeule){
   if(!gEq) return; gEq.innerHTML=""; if(!pos) return;
@@ -769,7 +786,8 @@ function drawEq(cur, vueSeule){
   const p = cur ? cur.p : (plates().find(x=>x.ref===state.plaque)||plates()[0]);
   const an = cur && cur.an ? cur.an : analyse(p);
   if(eq.L>0&&eq.W>0){ const q=quadAt(pos.x,pos.y,eq.L/2,eq.W/2,pos.a);
-    el("polygon",{points:q.map(v=>v.join(",")).join(" "),fill:"#1f5f8b","fill-opacity":".10",stroke:"#1f5f8b","stroke-width":2*mpp,"stroke-dasharray":`${6*mpp} ${4*mpp}`},gEq); }
+    const zc = pos.zone&&an&&an.zz ? (an.zz==="sol"?"#2d7a5a":"#c4521d") : "#1f5f8b";
+    el("polygon",{points:q.map(v=>v.join(",")).join(" "),fill:zc,"fill-opacity":pos.zone?".16":".10",stroke:zc,"stroke-width":(pos.zone?2.5:2)*mpp,"stroke-dasharray":pos.zone?"none":`${6*mpp} ${4*mpp}`},gEq); }
   if(an) an.ap.forEach(a=>{ el("polygon",{points:a.q.map(v=>v.join(",")).join(" "),fill:ZC[a.zone],"fill-opacity":".35",stroke:a.zone==="sol"?"#2d7a5a":"#c4521d","stroke-width":2*mpp},gEq); });
   const g=el("g",{"data-drag":"1",style:"cursor:move"},gEq);
   el("circle",{cx:pos.x,cy:pos.y,r:16*mpp,fill:"transparent"},g);
@@ -779,7 +797,7 @@ function drawEq(cur, vueSeule){
 function placer(x,y,garderAngle){
   const h=hallEn(x,y);
   const premiere=!pos;
-  pos={x,y,a: garderAngle&&pos ? pos.a : (h?h.ori:0)};
+  pos={x,y,a: garderAngle&&pos ? pos.a : (h?h.ori:0), zone: !!(pos&&pos.zone)};
   if(premiere && vb.w>80) zoomSur(x,y,Math.max(35,(Math.max(eq.L,eq.W)||0)*5));
   $("angle").value=Math.round(pos.a); tip(); render();
 }
@@ -787,7 +805,7 @@ function placer(x,y,garderAngle){
 const ptrs=new Map(); let geste=null;
 wrap.addEventListener("pointerdown",e=>{ if(e.target.closest(".pl-zoom")) return; wrap.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===1) geste={type:e.target.closest("[data-drag]")?"drag":"tap", x0:e.clientX,y0:e.clientY, vb0:{...vb}, moved:false};
+  if(ptrs.size===1) geste={type: zoneMode&&PLAN ? "zone" : e.target.closest("[data-drag]")?"drag":"tap", x0:e.clientX,y0:e.clientY, vb0:{...vb}, moved:false, w0:toWorld(e.clientX,e.clientY)};
   else if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; geste={type:"pinch", d0:Math.hypot(a.x-b.x,a.y-b.y), vb0:{...vb}, m0:[(a.x+b.x)/2,(a.y+b.y)/2]}; }
 });
 wrap.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)||!geste) return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -799,15 +817,35 @@ wrap.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)||!geste) retu
   const dx=e.clientX-geste.x0, dy=e.clientY-geste.y0;
   if(!geste.moved && Math.hypot(dx,dy)<6) return;
   geste.moved=true;
+  if(geste.type==="zone"){ tracerZone(geste.w0, toWorld(e.clientX,e.clientY)); return; }
   if(geste.type==="drag"){ const [x,y]=toWorld(e.clientX,e.clientY); pos.x=x; pos.y=y; render(); }
   else { wrap.classList.add("pan"); vb.x=geste.vb0.x-dx/r.width*geste.vb0.w; vb.y=geste.vb0.y-dy/r.height*geste.vb0.h; applyVB(); }
 });
 const fin=e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); wrap.classList.remove("pan");
+  if(geste && geste.type==="zone"){
+    if(e.type==="pointerup" && !geste.moved){ const [x,y]=toWorld(e.clientX,e.clientY); state.lieuManuel=false; setZoneMode(false); if(pos) pos.zone=false; placer(x,y,true); }
+    else if(e.type==="pointerup"){ setZoneMode(false); if(!(eq.L>=0.3&&eq.W>=0.3)) toast("Zone trop petite : faites glisser plus loin pour la dessiner."); render(); }
+    else { setZoneMode(false); render(); }
+  }
   if(geste && geste.type==="tap" && !geste.moved && e.type==="pointerup" && PLAN){ const [x,y]=toWorld(e.clientX,e.clientY); if(!pos) state.lieuManuel=false; placer(x,y,true); }
   if(geste && geste.type==="drag" && geste.moved){ render(); }
   if(ptrs.size===0) geste=null; else if(geste&&geste.type==="pinch") geste={type:"none"}; };
 wrap.addEventListener("pointerup",fin); wrap.addEventListener("pointercancel",fin);
 wrap.addEventListener("wheel",e=>{ e.preventDefault(); const r=wrap.getBoundingClientRect(); zoomAt(Math.exp(e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+// Zone : rectangle dessiné coin à coin, orienté comme le hall où il commence
+function tracerZone(p0,p1){
+  const h=hallEn(p0[0],p0[1]), a=h?h.ori:0, [c,s]=rot(a);
+  const dx=p1[0]-p0[0], dy=p1[1]-p0[1];
+  const du=dx*c+dy*s, dv=-dx*s+dy*c;
+  const r1=v=>Math.round(v*10)/10;
+  eq={L:r1(Math.abs(du)), W:r1(Math.abs(dv))};
+  pos={x:p0[0]+dx/2, y:p0[1]+dy/2, a, zone:true};
+  state.lieuManuel=false;
+  $("eqL").value=eq.L||""; $("eqW").value=eq.W||""; $("angle").value=Math.round(a);
+  render();
+}
+function setZoneMode(on){ zoneMode=on; wrap.classList.toggle("zmode",on); $("zoneBtn").classList.toggle("on",on); $("zoneBtn").setAttribute("aria-pressed",on); $("zoneBtn").textContent=on?"✕ Annuler le tracé":"▭ Tracer une zone"; tip(); }
+$("zoneBtn").onclick=()=>setZoneMode(!zoneMode);
 const zc=f=>{ const r=wrap.getBoundingClientRect(); zoomAt(f,r.width/2,r.height/2); };
 $("zIn").onclick=()=>zc(1/1.6); $("zOut").onclick=()=>zc(1.6);
 $("zFit").onclick=()=>{ if(!PLAN) return; vb={x:PLAN.vueInitiale[0],y:PLAN.vueInitiale[1],w:PLAN.vueInitiale[2],h:PLAN.vueInitiale[3]}; fitAspect(); };
@@ -815,12 +853,12 @@ $("goHall").onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v) retu
   const h=HALLS.find(x=>x.nom===v); if(!h) return; const [x0,y0,x1,y1]=h.b; vb={x:x0-8,y:y0-8,w:x1-x0+16,h:y1-y0+16}; fitAspect(); };
 new ResizeObserver(()=>applyVB()).observe(wrap);
 $("fsBtn").onclick=()=>{ const c=$("planCard"); const on=!c.classList.contains("fs"); c.classList.toggle("fs",on); $("fsBtn").textContent=on?"✕ Fermer le plein écran":"⛶ Plein écran"; document.body.style.overflow=on?"hidden":""; };
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("planCard").classList.contains("fs")) $("fsBtn").onclick(); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(zoneMode){ setZoneMode(false); return; } if($("planCard").classList.contains("fs")) $("fsBtn").onclick(); });
 const setA=a=>{ if(!pos) return; pos.a=((a%180)+180)%180; $("angle").value=Math.round(pos.a); render(); };
 $("rotM").onclick=()=>setA(pos.a-15); $("rotP").onclick=()=>setA(pos.a+15);
 $("angle").oninput=e=>{ const v=parseFloat(e.target.value); if(isFinite(v)&&pos){ pos.a=v; render(); } };
 $("rot45").onclick=()=>{ if(!pos) return; const h=hallEn(pos.x,pos.y), o=h?h.ori:0; const d=((pos.a-o)%180+180)%180; setA(d<1||d>179 ? o+90 : o); };
-$("delPos").onclick=()=>{ pos=null; tip(); render(); };
+$("delPos").onclick=()=>{ if(pos&&pos.zone){ eq={L:0,W:0}; $("eqL").value=""; $("eqW").value=""; } pos=null; tip(); render(); };
 // Aides (?)
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-aide]"); if(!b) return; const a=$(b.dataset.aide); const on=!a.classList.contains("on"); a.classList.toggle("on",on); b.setAttribute("aria-expanded",on); });
 
@@ -915,6 +953,7 @@ async function genPdf(telecharger = true){
     if(L.an){ const cnt={galerie:0,caniveau:0,regard:0,sol:0}; L.an.ap.forEach(a=>cnt[a.zone]++);
       ligne("Position", (L.an.hall?L.an.hall.nom:"Abords (hors bâtiment)") + " – détectée sur le plan");
       if(L.an.avecDim) ligne("Appuis", [cnt.galerie&&cnt.galerie+" sur galerie",cnt.caniveau&&cnt.caniveau+" sur caniveau",cnt.regard&&cnt.regard+" sur trappe/regard",cnt.sol&&cnt.sol+" sur sol courant"].filter(Boolean).join(", ")); }
+    if(L.an&&L.an.zz) ligne("Zone tracée sur le plan", nb(eq.L,1) + " × " + nb(eq.W,1) + " m – " + {galerie:"au-dessus d'une galerie",caniveau:"touche un caniveau",regard:"touche une trappe/regard",sol:"sur sol courant"}[L.an.zz]);
     ligne("Emplacement retenu", L.lieu.nom + " (limite " + nb(L.lieu.lim) + " kg/m²)" + (L.an?"":" – choisi à la main"));
     ligne("Plaque de répartition", L.p.none ? "Sans plaque (pied " + pied.L + " × " + pied.l + " cm)" : L.p.ref + " (" + L.p.dim + ")");
     ligne("Surface d'appui / poids plaque", nb(L.p.surf, 2) + " m² / " + nb(L.p.poids) + " kg");

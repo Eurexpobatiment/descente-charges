@@ -14,4 +14,6 @@ Application web (GitHub Pages) qui calcule la charge par point d'appui ramenée 
   - `plan-fond.webp` : fond de plan (0,25 m par pixel). Précision de la détection : environ 0,5 m ; alerte si un appui est à moins d'1 m d'un caniveau ou d'une galerie.
   - La position est enregistrée dans le champ `pos` de `DcHistorique` (règles à jour dans `firestore-descente-charges.rules`). Tant que les règles ne sont pas republiées, le calcul est enregistré sans la position.
   - Pour mettre le plan à jour : refaire l'extraction depuis un nouveau PDF du même plan AutoCAD (mêmes calques).
+- Tracé d'une zone (depuis le 19 nov. 2026) : bouton « ▭ Tracer une zone », puis glisser coin à coin sur le plan. Le rectangle (orienté comme le hall) donne la position et les dimensions au sol ; on retient la limite la plus faible entre les appuis et toute la zone tracée.
+- Si le calcul ne passe pas, l'appli (et le rapport PDF) invite à contacter Hervé Desgranges ou Yoann Thevenon (service Bâtiment).
 - Ancien plan `plan-sous-sol.png` : plus utilisé par la page (gardé en archive). `/v2/` redirige vers la racine.
