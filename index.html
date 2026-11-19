@@ -14,6 +14,7 @@
   --soft:#f4f6f8;--track:#e3e8ed;--hover:#b8c4d2;
   --accent:#1f5f8b;--accent-soft:#e3eef6;
   --ok:#2d7a5a;--ok-soft:#e2f2ea;--warn:#b07800;--warn-soft:#fbf1d9;--bad:#c4521d;--bad-soft:#fbe9df;
+  --can:#1677d9;--gal:#9b2f9b;
   --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-num:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;
 }
@@ -25,19 +26,24 @@
   color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font-body);line-height:1.45;background:var(--bg);color:var(--ink);font-size:15px}
-header{max-width:1180px;margin:0 auto;padding:20px 18px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{max-width:1240px;margin:0 auto;padding:20px 18px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-family:var(--font-num);font-size:1.7rem;font-weight:700;letter-spacing:.01em}
 header p{margin:2px 0 0;color:var(--muted);font-size:15px}
 header>div:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
 header .logo{grid-row:span 2;height:40px;width:auto;background:#fff;padding:4px 9px;border-radius:6px}
-.btn-ghost{background:transparent;border:1px solid #3a4756;color:#dfe5eb;border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
-.btn-ghost:hover{background:#25313e}
-main{max-width:1180px;margin:0 auto;padding:22px 18px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+main{max-width:1240px;margin:0 auto;padding:22px 18px 40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header>div:first-child{grid-template-columns:1fr;row-gap:8px}header .logo{grid-row:auto;height:34px}header h1{font-size:1.4rem}main{padding:16px 10px 30px}.card{padding:16px}.pl-wrap{height:400px}.step .intro{margin-left:0}.kpis{grid-template-columns:1fr 1fr}}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .card h2{margin:0 0 14px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-.field{margin-bottom:18px}
-.field label.lbl{display:block;font-weight:600;margin-bottom:7px}
+/* Étapes */
+.step h2{display:flex;align-items:center;gap:10px;font-size:17px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:700;margin-bottom:4px}
+.step h2 .num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.step.done h2 .num{background:var(--ok)}
+.step .intro{color:var(--muted);margin:0 0 14px 38px;font-size:14px}
+.field{margin-bottom:16px}
+.field label.lbl,.lbl{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:7px}
 .inwrap{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .inwrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .inwrap input{flex:1;border:0;padding:11px 12px;font:inherit;font-size:18px;font-weight:600;min-width:0;outline:none;font-variant-numeric:tabular-nums}
@@ -47,51 +53,116 @@ main{max-width:1180px;margin:0 auto;padding:22px 18px 40px;display:grid;grid-tem
 .stepper input{text-align:center}
 .sub{font-size:13px;color:var(--muted);margin-top:6px}
 .sub b{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+/* Aide (?) */
+.q{width:20px;height:20px;border-radius:50%;border:1px solid var(--hover);background:var(--card);color:var(--muted);font:600 12px var(--font-body);cursor:pointer;padding:0;line-height:18px;flex:none}
+.q:hover,.q[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.aide{display:none;background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 10px;line-height:1.5;font-weight:400}
+.aide.on{display:block}
+.aide svg{display:block;margin:6px 0 2px;max-width:100%}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.chip{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--card);text-align:left;font:inherit;transition:.12s}
+.chip{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--card);text-align:left;font:inherit;transition:.12s;position:relative}
 .chip:hover{border-color:var(--hover)}
 .chip.sel{border-color:var(--accent);background:var(--accent-soft)}
 .chip .t{font-weight:600}
 .chip .d{font-size:12.5px;color:var(--muted);margin-top:2px}
-.plates{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.chip .dm{font-size:13px;font-weight:600;color:var(--accent);margin-top:2px}
+.chip .st{position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%}
+.chip .st.ok{background:var(--ok)}.chip .st.warn{background:var(--warn)}.chip .st.bad{background:var(--bad)}
+.plates{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 .plate-ico{height:38px;display:flex;align-items:flex-end;margin-bottom:8px}
 .plate-ico span{display:block;background:#8b98a8;border-radius:2px}
 .chip.sel .plate-ico span{background:var(--accent)}
+.nopl{height:38px;display:flex;align-items:flex-end;margin-bottom:8px;gap:5px}
+.nopl i{display:block;width:9px;height:9px;background:#8b98a8;border-radius:50%}
+.chip.sel .nopl i{background:var(--accent)}
+.auto{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:10px;cursor:pointer;font-weight:600}
+.auto input{width:18px;height:18px;accent-color:var(--accent)}
+.auto .sub{margin:0;font-weight:400}
+.pied{margin-top:10px;display:none;background:var(--soft);border-radius:10px;padding:12px}
+.pied.show{display:block}
+.pied .xy,.xy{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pied input,.xy input{width:90px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-weight:600;text-align:center;background:var(--card);color:var(--ink)}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.txt{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)}
+.txt:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* Plan interactif */
+.plancard{padding:16px}
+.ptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ptools select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:var(--card);color:var(--ink);max-width:220px}
+.ptools .sp{flex:1}
+.pl-wrap{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:470px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pl-wrap svg{display:block;width:100%;height:100%;cursor:crosshair}
+.pl-wrap.pan svg{cursor:grabbing}
+.pl-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.pl-zoom button{width:36px;height:36px;border-radius:8px;border:1px solid #c8d1da;background:#fff;color:#18212b;font-size:18px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pl-zoom button:hover{border-color:var(--accent)}
+.pl-tip{position:absolute;left:10px;bottom:10px;right:56px;background:rgba(22,32,43,.86);color:#fff;font-size:13px;padding:7px 10px;border-radius:8px;pointer-events:none}
+.pl-ech{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.9);color:#18212b;font-size:11px;padding:3px 6px;border-radius:5px;pointer-events:none}
+.pl-ech i{display:block;height:4px;border:1px solid #18212b;border-top:0;margin-top:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:10px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.lg-can{display:inline-block;width:26px;height:4px;background:var(--can);border-radius:2px}
+.lg-gal{display:inline-block;width:26px;height:10px;background:var(--gal);opacity:.55;border-radius:2px}
+.lg-eq{display:inline-block;width:14px;height:14px;border:2px dashed var(--accent);border-radius:3px}
+.zone{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--soft);font-size:14px;line-height:1.5}
+.zone b{font-weight:700}
+.zone.z-galerie{background:#f4e6f4;color:#5c1a5c}.zone.z-caniveau{background:#e3effc;color:#0d4a87}.zone.z-sol{background:var(--ok-soft);color:var(--ok)}
+@media (prefers-color-scheme:dark){.zone.z-galerie{background:#33203a;color:#e7b7e7}.zone.z-caniveau{background:#16304a;color:#9fcbf5}}
+.zone .sub{color:inherit;opacity:.85}
+.pose{display:none;margin-top:12px;background:var(--soft);border-radius:10px;padding:12px}
+.pose.show{display:block}
+.pose .xy button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
+.manuel{margin-top:12px}
+.manuel summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.manuel .chips{margin-top:10px}
+.plancard.fs{position:fixed;inset:0;z-index:40;border-radius:0;display:flex;flex-direction:column;overflow:auto}
+.plancard.fs .pl-wrap{flex:1;height:auto;min-height:300px}
 
 /* Résultat */
-.result{grid-column:2;grid-row:1 / span 2}
-@media(max-width:900px){.result{grid-column:1;grid-row:auto}}
-.verdict{border-radius:12px;padding:18px;display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.result{position:sticky;top:12px}
+@media(max-width:960px){.result{position:static}}
+.verdict{border-radius:12px;padding:18px;display:flex;gap:14px;align-items:center;margin-bottom:16px}
 .verdict.ok{background:var(--ok-soft);color:var(--ok)}
 .verdict.warn{background:var(--warn-soft);color:var(--warn)}
 .verdict.bad{background:var(--bad-soft);color:var(--bad)}
-.verdict .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--card);font-weight:800;font-size:22px;flex:none}
-.verdict.ok .ic{background:var(--ok)}.verdict.warn .ic{background:var(--warn)}.verdict.bad .ic{background:var(--bad)}
-.verdict .vt{font-weight:700;font-size:17px}
-.verdict .vs{font-size:13.5px;color:var(--ink);opacity:.8;margin-top:2px}
+.verdict.wait{background:var(--soft);color:var(--muted)}
+.verdict .ic{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--card);font-weight:800;font-size:24px;flex:none}
+.verdict.ok .ic{background:var(--ok)}.verdict.warn .ic{background:var(--warn)}.verdict.bad .ic{background:var(--bad)}.verdict.wait .ic{background:var(--hover)}
+.verdict .vt{font-weight:700;font-size:20px;font-family:var(--font-num)}
+.verdict .vs{font-size:14px;color:var(--ink);opacity:.85;margin-top:2px}
+.resume{list-style:none;margin:0 0 14px;padding:0;font-size:14px}
+.resume li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.resume li span:first-child{color:var(--muted)}
+.resume li b{text-align:right}
 .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.big .n{font-size:46px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.big .n{font-size:40px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
 .big .u{color:var(--muted);font-weight:500}
 .big .lim{margin-left:auto;color:var(--muted);font-size:14px}
 .big .lim b{color:var(--ink)}
-.gauge{position:relative;height:16px;background:var(--track);border-radius:8px;margin:14px 0 6px;overflow:visible}
+.gauge{position:relative;height:16px;background:var(--track);border-radius:8px;margin:20px 0 6px;overflow:visible}
 .gauge .fill{height:100%;border-radius:8px;transition:width .3s, background .3s}
 .gauge .mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
 .gauge .mark::after{content:"Limite";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
 .gscale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.sols{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.sols .t{font-weight:700;font-size:14px}
+.sol{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.sol .tx{flex:1}
+.sol .btn{white-space:nowrap}
+.reco{border:1px dashed var(--hover);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.5}
+.reco b{color:var(--accent)}
+details.tech{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+details.tech>summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .kpi{background:var(--soft);border-radius:10px;padding:11px 12px}
 .kpi .k{font-size:12px;color:var(--muted)}
 .kpi .v{font-weight:700;font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums}
 .formula{font-size:13px;background:var(--soft);border-radius:10px;padding:12px 14px;line-height:1.7;font-variant-numeric:tabular-nums}
 .formula code{font-family:inherit;font-weight:600}
-.reco{border:1px dashed var(--hover);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.5}
-.reco b{color:var(--accent)}
-
-/* Schéma */
 .scheme svg{width:100%;height:auto;display:block}
-
-/* Tableau comparatif */
 .full{grid-column:1 / -1}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -105,41 +176,16 @@ tr.cur:hover td{background:var(--accent-soft)}
 .tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}
 .tw{overflow-x:auto}
-
-.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.btn.sec{background:var(--card);color:var(--accent);border-color:var(--accent)}
+.btn.small{padding:6px 10px;font-size:13px}
 .btn:disabled{opacity:.6;cursor:wait}
 .saverow{display:flex;gap:8px}
-.saverow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
-.loading{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted);z-index:9}
-.plan{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;min-height:120px}
-.plan img{display:block;width:100%;height:auto}
-.plan .hint{position:absolute;right:8px;bottom:8px;background:rgba(22,32,43,.8);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin-top:10px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:7px}
-.lg-can{display:inline-block;width:26px;height:3px;background:#3fa9a9;border-radius:2px}
-.lg-gal{display:inline-block;width:26px;height:6px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
-.zoom{position:fixed;inset:0;background:rgba(10,15,20,.92);z-index:20;display:none;flex-direction:column}
-.zoom.open{display:flex}
-.zoom .bar2{display:flex;gap:8px;justify-content:flex-end;padding:10px}
-.zoom .bar2 button{background:#25313e;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer}
-.zoom .sc{flex:1;overflow:auto;padding:0 10px 10px}
-.zoom .sc img{display:block;background:#fff;border-radius:6px;transition:width .15s}
-.row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
-.txt{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;background:var(--card)}
-.txt:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.pied{margin-top:10px;display:none;background:var(--soft);border-radius:10px;padding:12px}
-.pied.show{display:block}
-.pied .xy{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pied input{width:90px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-weight:600;text-align:center}
-.nopl{height:38px;display:flex;align-items:flex-end;margin-bottom:8px;gap:5px}
-.nopl i{display:block;width:9px;height:9px;background:#8b98a8;border-radius:50%}
-.chip.sel .nopl i{background:var(--accent)}
+.saverow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;background:var(--card);color:var(--ink)}
 .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.btn.sec{background:var(--card);color:var(--accent);border-color:var(--accent)}
 #saveMsg a{color:var(--accent);font-weight:600}
-.chip .dm{font-size:13px;font-weight:600;color:var(--accent);margin-top:2px}
-
+.loading{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted);z-index:9}
 table.hist td,table.hist th{text-align:left}
 table.hist td{white-space:normal}
 .refgrid{display:grid;grid-template-columns:3fr 2fr;gap:22px}
@@ -150,15 +196,14 @@ table.edt td{padding:4px 4px}
 table.edt input{width:100%;min-width:60px;border:1px solid var(--line);border-radius:7px;padding:7px 8px;font:inherit;background:var(--card);color:var(--ink)}
 table.edt button{border:0;background:transparent;color:var(--bad);font-size:18px;cursor:pointer}
 .net{font-size:12px;color:var(--warn);font-weight:600}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#18212b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:30}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#18212b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-
 /* Trame Eurexpo (commune aux applis) */
 button,input,select{color:inherit}
-.txt,.inwrap input,.saverow input,.pied input{background:var(--card);color:var(--ink)}
-.big .n,.kpi .v,.inwrap input,.pied input,td{font-family:var(--font-num)}
+.inwrap input{background:var(--card);color:var(--ink)}
+.big .n,.kpi .v,.inwrap input,.pied input,.xy input,td{font-family:var(--font-num)}
 .btn:hover{border-color:var(--accent)}
-.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.q:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -167,98 +212,142 @@ button,input,select{color:inherit}
   <div>
     <img class="logo" src="LogoLyonevents_EurexpoLyon_TexteNoir_RVB.png" alt="GL events Lyon · Eurexpo Lyon">
     <h1>Calculateur de descente de charges</h1>
-    <p>Eurexpo Lyon · charge par point d'appui ramenée au m² de plaque, comparée à la limite admissible du sol</p>
+    <p>Eurexpo Lyon · le sol peut-il supporter votre équipement ? Répondez aux 3 étapes : le verdict s'affiche tout de suite.</p>
   </div>
   <span class="net" id="net"></span>
 </header>
 
 <main>
+<div class="col">
+  <!-- Étape 1 : où ? -->
+  <section class="card step plancard" id="planCard">
+    <h2><span class="num">1</span>Où sera posé l'équipement ?</h2>
+    <p class="intro">Cliquez sur le plan à l'endroit prévu. L'appli repère toute seule s'il tombe sur un caniveau, au-dessus d'une galerie technique ou sur le sol.</p>
+    <div class="ptools">
+      <select id="goHall" aria-label="Aller à un hall"><option value="">Aller à un hall…</option></select>
+      <span class="sp"></span>
+      <button class="btn small" id="fsBtn" type="button">⛶ Plein écran</button>
+    </div>
+    <div class="pl-wrap" id="plWrap">
+      <svg id="pl" role="application" aria-label="Plan interactif d'Eurexpo : cliquez pour placer l'équipement"></svg>
+      <div class="pl-ech" id="plEch"></div>
+      <div class="pl-zoom"><button type="button" id="zIn" title="Zoomer">+</button><button type="button" id="zOut" title="Dézoomer">−</button><button type="button" id="zFit" title="Vue d'ensemble">⌂</button></div>
+      <div class="pl-tip" id="plTip">Chargement du plan…</div>
+    </div>
+    <div class="legend">
+      <span><i class="lg-can"></i>Caniveaux</span>
+      <span><i class="lg-gal"></i>Galeries techniques</span>
+      <span><i class="lg-eq"></i>Votre équipement</span>
+    </div>
+    <div class="zone" id="zone">Aucun emplacement choisi pour l'instant.</div>
+    <div class="pose" id="pose">
+      <div class="lbl">Orientation de l'équipement <button type="button" class="q" data-aide="aOri" aria-expanded="false">?</button></div>
+      <div class="aide" id="aOri">Faites tourner le rectangle pour qu'il corresponde à la position réelle de l'équipement. Vous pouvez aussi faire glisser le repère sur le plan pour le déplacer.</div>
+      <div class="xy"><button type="button" id="rotM">↺ 15°</button><input id="angle" type="number" step="5" value="0" aria-label="Angle en degrés"> °<button type="button" id="rotP">↻ 15°</button><button type="button" id="rot45">Aligner sur le hall</button><button type="button" id="delPos" style="margin-left:auto">✕ Retirer</button></div>
+    </div>
+    <details class="manuel" id="manuel">
+      <summary>Choisir l'emplacement à la main</summary>
+      <div class="sub" style="margin:8px 0 0">À utiliser si vous connaissez déjà l'emplacement, ou pour corriger la détection.</div>
+      <div class="chips" id="lieux"></div>
+    </details>
+  </section>
+
+  <!-- Étape 2 : quoi ? -->
+  <section class="card step" id="step2">
+    <h2><span class="num">2</span>Quel est l'équipement ?</h2>
+    <p class="intro">Le poids total et le nombre de pieds, roues ou cales qui touchent le sol.</p>
+    <div class="field">
+      <label class="lbl" for="poids">Poids de l'équipement <button type="button" class="q" data-aide="aPoids" aria-expanded="false">?</button></label>
+      <div class="aide" id="aPoids">Le poids <b>total</b>, en kilos, tel qu'il sera posé : équipement plein (carburant, eau…) avec ce qui est posé dessus. En cas de doute, prenez la valeur la plus haute de la fiche technique.</div>
+      <div class="inwrap"><input id="poids" type="number" min="0" step="100" value="18000" inputmode="numeric"><span class="unit">kg</span></div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="appuis">Nombre de points d'appui <button type="button" class="q" data-aide="aAppui" aria-expanded="false">?</button></label>
+      <div class="aide" id="aAppui">Un <b>point d'appui</b>, c'est chaque endroit où l'équipement touche le sol : un pied, une roue, une béquille, une cale. Le poids est réparti de façon égale entre eux.
+        <svg viewBox="0 0 300 70" width="300" height="70" aria-hidden="true"><rect x="40" y="10" width="220" height="34" rx="4" fill="#8b98a8"/><rect x="52" y="44" width="10" height="14" fill="#18212b"/><rect x="238" y="44" width="10" height="14" fill="#18212b"/><rect x="145" y="44" width="10" height="14" fill="#18212b"/><line x1="20" y1="58" x2="280" y2="58" stroke="#5d6b78"/><text x="150" y="31" font-size="13" text-anchor="middle" fill="#fff">équipement</text><text x="57" y="69" font-size="10" text-anchor="middle" fill="#5d6b78">1</text><text x="150" y="69" font-size="10" text-anchor="middle" fill="#5d6b78">2</text><text x="243" y="69" font-size="10" text-anchor="middle" fill="#5d6b78">3</text></svg>
+        Ici : 3 points d'appui visibles de côté (souvent 6 en tout avec l'autre côté).</div>
+      <div class="inwrap stepper">
+        <button type="button" id="minus" aria-label="Moins">−</button>
+        <input id="appuis" type="number" min="1" step="1" value="6" inputmode="numeric">
+        <button type="button" id="plus" aria-label="Plus">+</button>
+      </div>
+      <div class="sub">Chaque appui porte <b id="pp">–</b> (sans plaque).</div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <span class="lbl">Dimensions au sol <span class="sub" style="margin:0;font-weight:400">(facultatif, recommandé)</span> <button type="button" class="q" data-aide="aDim" aria-expanded="false">?</button></span>
+      <div class="aide" id="aDim">La longueur et la largeur de l'équipement vu de dessus. Avec ces dimensions, l'appli place chaque appui sur le plan et vérifie <b>chacun</b> d'eux : un seul pied sur un caniveau suffit à changer le résultat. Sans dimensions, seul l'endroit du repère est vérifié.</div>
+      <div class="xy"><input id="eqL" type="number" min="0" step="0.1" placeholder="long." inputmode="decimal"> × <input id="eqW" type="number" min="0" step="0.1" placeholder="larg." inputmode="decimal"> m</div>
+    </div>
+  </section>
+
+  <!-- Étape 3 : plaque -->
+  <section class="card step" id="step3">
+    <h2><span class="num">3</span>Plaque de répartition</h2>
+    <p class="intro">Une plaque glissée sous chaque appui étale le poids sur une plus grande surface.</p>
+    <label class="auto"><input type="checkbox" id="autoPl" checked><span>Choisir la plaque automatiquement<div class="sub">la plus légère qui convient (recommandé)</div></span></label>
+    <div class="chips plates" id="plaques"></div>
+    <div class="pied" id="piedBox">
+      <div style="font-weight:600;margin-bottom:7px">Dimensions d'un pied d'appui (sans plaque)</div>
+      <div class="xy"><input id="piedL" type="number" min="1" step="1" value="100"> × <input id="piedl" type="number" min="1" step="1" value="100"> cm <span class="sub" id="piedS" style="margin:0 0 0 6px"></span></div>
+    </div>
+  </section>
+
   <section class="card">
     <h2>Projet</h2>
-    <div class="field row2">
+    <div class="field row2" style="margin-bottom:0">
       <div><label class="lbl" for="projet">Nom du projet</label><input class="txt" id="projet" placeholder="ex. SIRHA 2027 – stand hall 6"></div>
       <div><label class="lbl" for="dateP">Date</label><input class="txt" id="dateP" type="date"></div>
     </div>
-    <h2 style="margin-top:22px">Données d'entrée</h2>
-    <div class="field">
-      <label class="lbl" for="poids">Poids de l'équipement</label>
-      <div class="inwrap"><input id="poids" type="number" min="0" step="100" value="18000"><span class="unit">kg</span></div>
-    </div>
-    <div class="field">
-      <label class="lbl" for="appuis">Nombre de points d'appui</label>
-      <div class="inwrap stepper">
-        <button type="button" id="minus" aria-label="Moins">−</button>
-        <input id="appuis" type="number" min="1" step="1" value="6">
-        <button type="button" id="plus" aria-label="Plus">+</button>
-      </div>
-      <div class="sub">Poids par point d'appui sans plaque : <b id="pp">–</b></div>
-    </div>
-    <div class="field">
-      <span class="lbl" style="display:block;font-weight:600;margin-bottom:7px">Emplacement</span>
-      <div class="chips" id="lieux"></div>
-    </div>
-    <div class="field" style="margin-bottom:0">
-      <span class="lbl" style="display:block;font-weight:600;margin-bottom:7px">Plaque de répartition</span>
-      <div class="chips plates" id="plaques"></div>
-      <div class="pied" id="piedBox">
-        <div style="font-weight:600;margin-bottom:7px">Dimensions d'un pied d'appui (sans plaque)</div>
-        <div class="xy"><input id="piedL" type="number" min="1" step="1" value="100"> × <input id="piedl" type="number" min="1" step="1" value="100"> cm <span class="sub" id="piedS" style="margin:0 0 0 6px"></span></div>
-      </div>
-    </div>
   </section>
+</div>
 
-  <section class="card">
-    <h2>Plan du parc – sous-sol</h2>
-    <div class="plan" id="planBox"><div class="sub" id="planLoad" style="padding:14px">Chargement du plan…</div><span class="hint">🔍 Agrandir</span></div>
-    <div class="legend">
-      <span><i class="lg-can"></i>Caniveaux (traits bleus)</span>
-      <span><i class="lg-gal"></i>Galeries techniques</span>
-    </div>
-  </section>
-
-  <section class="card result">
-    <h2>Résultat</h2>
-    <div class="verdict" id="verdict"></div>
+<div class="col">
+  <section class="card result" id="resCard">
+    <h2>Verdict</h2>
+    <div class="verdict wait" id="verdict"></div>
+    <ul class="resume" id="resume"></ul>
     <div class="big">
-      <span class="n" id="total">–</span><span class="u">kg/m² par point d'appui</span>
+      <span class="n" id="total">–</span><span class="u">kg/m² sous chaque appui</span>
       <span class="lim">Limite : <b id="limite">–</b> kg/m²</span>
     </div>
     <div class="gauge"><div class="fill" id="fill"></div><div class="mark" id="mark"></div></div>
     <div class="gscale"><span>0</span><span id="gmax"></span></div>
-
-    <div class="kpis">
-      <div class="kpi"><div class="k">Taux d'utilisation</div><div class="v" id="taux">–</div></div>
-      <div class="kpi"><div class="k">Marge restante</div><div class="v" id="marge">–</div></div>
-      <div class="kpi"><div class="k">Charge / appui (avec plaque)</div><div class="v" id="charge">–</div></div>
-    </div>
-
-    <div class="formula" id="formula"></div>
-    <div class="reco" id="reco"></div>
-
-    <div class="scheme" style="margin-top:18px">
-      <h2 style="margin-bottom:8px">Vue de dessus (indicative)</h2>
-      <svg id="scheme" viewBox="0 0 520 230" role="img" aria-label="Schéma des points d'appui"></svg>
-    </div>
+    <div class="sols" id="sols"></div>
+    <details class="tech" id="tech">
+      <summary>Détails techniques</summary>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Taux d'utilisation</div><div class="v" id="taux">–</div></div>
+        <div class="kpi"><div class="k">Marge restante</div><div class="v" id="marge">–</div></div>
+        <div class="kpi"><div class="k">Charge / appui (avec plaque)</div><div class="v" id="charge">–</div></div>
+      </div>
+      <div class="formula" id="formula"></div>
+      <div class="reco" id="reco"></div>
+      <div class="scheme" style="margin-top:14px">
+        <h2 style="margin-bottom:8px">Vue de dessus (indicative)</h2>
+        <svg id="scheme" viewBox="0 0 520 230" role="img" aria-label="Schéma des points d'appui"></svg>
+      </div>
+    </details>
     <div class="save">
       <h2 style="margin:18px 0 8px">Enregistrer / rapport</h2>
       <div class="saverow">
-        <input id="libelle" placeholder="Équipement / repère (ex. groupe électrogène, angle nord hall 6)">
+        <input id="libelle" placeholder="Équipement / repère (ex. groupe électrogène)">
         <button class="btn primary" id="saveCalc">Enregistrer</button>
       </div>
       <div class="actions"><button class="btn sec" id="pdfBtn">⬇ Télécharger le rapport PDF</button></div>
       <div class="sub" id="saveMsg"></div>
     </div>
   </section>
+</div>
 
   <section class="card full">
     <h2>Toutes les plaques pour cette configuration</h2>
     <div class="tw">
     <table>
-      <thead><tr><th>Plaque</th><th>Surface</th><th>Poids plaque</th><th style="min-width:180px">kg/m²</th><th>Appuis mini</th><th>Statut</th></tr></thead>
+      <thead><tr><th>Plaque</th><th>Surface</th><th>Poids plaque</th><th>Emplacement</th><th style="min-width:180px">kg/m²</th><th>Appuis mini</th><th>Statut</th></tr></thead>
       <tbody id="cmp"></tbody>
     </table>
     </div>
-    <div class="sub" style="margin-top:10px">Cliquez une ligne pour sélectionner la plaque. « Appuis mini » = nombre minimum de points d'appui pour respecter la limite avec cette plaque.</div>
+    <div class="sub" style="margin-top:10px">Cliquez une ligne pour choisir la plaque. « Appuis mini » = nombre minimum de points d'appui pour respecter la limite avec cette plaque. L'emplacement peut changer d'une plaque à l'autre : une grande plaque peut toucher un caniveau voisin.</div>
   </section>
 
   <section class="card full">
@@ -269,7 +358,7 @@ button,input,select{color:inherit}
       <tbody id="hist"><tr><td colspan="9" class="sub">Chargement…</td></tr></tbody>
     </table>
     </div>
-    <div class="sub" style="margin-top:10px">Cliquez une ligne pour recharger le calcul.</div>
+    <div class="sub" style="margin-top:10px">Cliquez une ligne pour recharger le calcul (avec sa position sur le plan si elle a été enregistrée).</div>
   </section>
 
   <section class="card full">
@@ -289,6 +378,7 @@ button,input,select{color:inherit}
           <div style="font-weight:600;margin-bottom:6px">Emplacements</div>
           <table class="edt"><thead><tr><th>Emplacement</th><th>Limite (kg/m²)</th><th></th></tr></thead><tbody id="edLi"></tbody></table>
           <button class="btn" id="addLi" style="margin-top:8px">+ Emplacement</button>
+          <div class="sub">Pour la détection sur le plan, le nom doit contenir « caniveau » ou « galerie » ; les autres emplacements valent pour le sol courant.</div>
         </div>
       </div>
       <div class="actions" style="margin-top:14px"><button class="btn primary" id="saveRefs">Enregistrer les références</button><button class="btn" id="cancelRefs">Annuler</button></div>
@@ -297,12 +387,6 @@ button,input,select{color:inherit}
   </section>
 </main>
 <div class="toast" id="toast"></div>
-
-
-<div class="zoom" id="zoom">
-  <div class="bar2"><button id="zOut">−</button><button id="zIn">+</button><button id="zClose">✕ Fermer</button></div>
-  <div class="sc"><img id="zImg" alt="Plan du sous-sol"></div>
-</div>
 
 <script type="module">
 /* ================== Firebase (projet equipe-batiment, comme les autres applis Eurexpo) ==================
@@ -379,16 +463,20 @@ async function ensureAuth() {
 }
 let tt; function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2600); }
 
+/* ================== Calcul ================== */
 let ref = {plaques:[],lieux:[]};
-let state = {poids:18000, appuis:6, lieu:"Au-dessus galerie", plaque:"KSI P20x40"};
+let state = {poids:0, appuis:4, lieu:null, lieuManuel:false, plaque:"Sans plaque", auto:true};
 let pied={L:100,l:100};
+let eq={L:0,W:0};          // dimensions de l'équipement vu de dessus (m), facultatif
+let pos=null;              // position sur le plan : {x,y,a} en mètres et degrés
 const NONE="Sans plaque";
 function plates(){ return [{ref:NONE,dim:pied.L+"x"+pied.l,surf:pied.L*pied.l/10000,poids:0,none:true}].concat(ref.plaques); }
 const $=id=>document.getElementById(id);
 const fmt=(n,d=0)=>isFinite(n)?n.toLocaleString("fr-FR",{maximumFractionDigits:d,minimumFractionDigits:d}):"–";
 const statusOf=t=>t<=0.9?"ok":t<=1?"warn":"bad";
-let last=null;
 const COL={ok:"var(--ok)",warn:"var(--warn)",bad:"var(--bad)"};
+const HEX={ok:"#2d7a5a",warn:"#b07800",bad:"#c4521d"};
+let last=null;
 
 function calc(p, lieu){
   const parAppui = state.poids/state.appuis;
@@ -399,26 +487,145 @@ function calc(p, lieu){
   const nmin = cap>0 ? Math.ceil(state.poids/cap) : Infinity;
   return {parAppui, charge, total, taux, nmin, cap};
 }
+function dims(p){ const m=String(p.dim).match(/(\d+(?:[.,]\d+)?)\s*(?:c?m)?\s*[x×]\s*(\d+(?:[.,]\d+)?)/i); if(m) return {w:parseFloat(m[1].replace(",",".")),h:parseFloat(m[2].replace(",","."))}; const s=Math.sqrt(p.surf)*100; return {w:s,h:s}; }
+// dimensions réelles d'une plaque (ou du pied) en mètres
+function plateM(p){ if(p.none) return {w:pied.L/100,h:pied.l/100}; const d=dims(p); let w=d.w,h=d.h; if(w>20||h>20){w/=100;h/=100;}
+  if(!(w>0&&h>0)){ const s=Math.sqrt(p.surf); w=h=s; } return {w:Math.max(w,h),h:Math.min(w,h)}; }
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
-function renderChoices(){
-  if(!ref.lieux.find(l=>l.nom===state.lieu)) state.lieu=ref.lieux[0]?.nom;
-  if(!plates().find(p=>p.ref===state.plaque)) state.plaque=(ref.plaques[0]||{}).ref||NONE;
-  $("lieux").innerHTML = ref.lieux.map(l=>`<button type="button" class="chip ${l.nom===state.lieu?"sel":""}" data-l="${esc(l.nom)}"><div class="t">${esc(l.nom)}</div><div class="d">${fmt(l.lim)} kg/m² max</div></button>`).join("");
+/* Emplacement correspondant à une zone du plan (d'après les noms des références) */
+function lieuDeZone(z){
+  const L=ref.lieux, f=k=>L.find(l=>l.nom.toLowerCase().includes(k)), minL=()=>[...L].sort((a,b)=>a.lim-b.lim)[0];
+  if(z==="galerie") return f("galerie")||f("caniveau")||minL();
+  if(z==="caniveau") return f("caniveau")||f("galerie")||minL();
+  return L.find(l=>!/galerie|caniveau/i.test(l.nom))||L[0];
+}
+const zoneDeLieu = l => !l ? null : /galerie/i.test(l.nom) ? "galerie" : /caniveau/i.test(l.nom) ? "caniveau" : "sol";
+
+/* ================== Géométrie du plan ================== */
+let PLAN=null, GAL=[], CAN=[], REG=[], HALLS=[];
+function prep(polys){ return polys.map(rings=>{ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const [x,y] of rings[0]){ if(x<x0)x0=x; if(y<y0)y0=y; if(x>x1)x1=x; if(y>y1)y1=y; } return {rings,b:[x0,y0,x1,y1]}; }); }
+function pip(x,y,rings){ let c=false; for(const r of rings){ for(let i=0,j=r.length-1;i<r.length;j=i++){ const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1]; if(((yi>y)!==(yj>y)) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) c=!c; } } return c; }
+function cross(ax,ay,bx,by,cx,cy,dx,dy){ const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx); if(!d) return false; const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/d, u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/d; return t>=0&&t<=1&&u>=0&&u<=1; }
+// le quadrilatère q (4 coins) touche-t-il un des polygones ?
+function touche(q, set){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const [x,y] of q){ if(x<x0)x0=x; if(y<y0)y0=y; if(x>x1)x1=x; if(y>y1)y1=y; }
+  for(const P of set){
+    if(P.b[2]<x0||P.b[0]>x1||P.b[3]<y0||P.b[1]>y1) continue;
+    for(const [x,y] of q) if(pip(x,y,P.rings)) return true;
+    for(const r of P.rings){
+      for(let i=0;i<r.length;i++){ const a=r[i]; if(a[0]>=x0&&a[0]<=x1&&a[1]>=y0&&a[1]<=y1&&pip(a[0],a[1],[q])) return true; }
+      for(let i=0,j=r.length-1;i<r.length;j=i++){ const a=r[i],b=r[j]; if(Math.max(a[0],b[0])<x0||Math.min(a[0],b[0])>x1||Math.max(a[1],b[1])<y0||Math.min(a[1],b[1])>y1) continue;
+        for(let k=0;k<4;k++){ const c=q[k],d=q[(k+1)%4]; if(cross(a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1])) return true; } }
+    }
+  }
+  return false;
+}
+function hallEn(x,y){ let best=null; for(const h of HALLS){ if(h.b[2]<x||h.b[0]>x||h.b[3]<y||h.b[1]>y) continue; if(pip(x,y,h.rings)&&(!best||h.aire<best.aire)) best=h; } return best; }
+const rot=(a)=>{ const r=a*Math.PI/180; return [Math.cos(r),Math.sin(r)]; };
+function quadAt(cx,cy,hw,hh,a){ const [c,s]=rot(a); return [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>[cx+x*c-y*s, cy+x*s+y*c]); }
+// positions des appuis dans le repère de l'équipement (x = longueur)
+function layout(n,L,W,pw,ph){
+  if(!(L>0&&W>0)||n===1) return [[0,0]];
+  const ax=Math.max(0,L/2-pw/2), ay=Math.max(0,W/2-ph/2);
+  const row=(k,y)=>Array.from({length:k},(_,i)=>[k===1?0:-ax+2*ax*i/(k-1),y]);
+  if(n<=3) return row(n,0);
+  const top=Math.ceil(n/2); return row(top,-ay).concat(row(n-top,ay));
+}
+// analyse de chaque appui pour une plaque donnée
+function analyse(p){
+  if(!pos||!PLAN) return null;
+  const pm=plateM(p), n=Math.max(1,Math.min(60,Math.round(state.appuis)));
+  const avecDim = eq.L>0&&eq.W>0;
+  const [c,s]=rot(pos.a);
+  const pts = layout(avecDim?n:1, eq.L, eq.W, pm.w, pm.h);
+  const ap = pts.map(([lx,ly])=>{
+    const x=pos.x+lx*c-ly*s, y=pos.y+lx*s+ly*c;
+    const q=quadAt(x,y,pm.w/2,pm.h/2,pos.a), qn=quadAt(x,y,pm.w/2+1,pm.h/2+1,pos.a);
+    const g=touche(q,GAL), k=touche(q,CAN), rg=!k&&touche(q,REG);
+    const zone = g&&(k||rg) ? (lieuDeZone("galerie").lim<=lieuDeZone("caniveau").lim?"galerie":"caniveau") : g?"galerie":k?"caniveau":rg?"regard":"sol";
+    const proche = zone==="sol" ? (touche(qn,GAL)?"galerie":touche(qn,CAN)?"caniveau":touche(qn,REG)?"regard":null) : null;
+    return {x,y,q,zone,proche,lieu:lieuDeZone(zone==="regard"?"caniveau":zone)};
+  });
+  const pire = ap.reduce((m,a)=>!m||a.lieu.lim<m.lieu.lim?a:m,null);
+  return {ap, lieu:pire.lieu, avecDim, n:ap.length, hall:hallEn(pos.x,pos.y)};
+}
+function evalPlate(p){
+  let an=null, lieu;
+  if(pos && !state.lieuManuel){ an=analyse(p); lieu=an&&an.lieu; }
+  else lieu=ref.lieux.find(l=>l.nom===state.lieu);
+  if(!lieu) return null;
+  return {p, lieu, an, r:calc(p,lieu)};
+}
+function choisirAuto(ev){
+  const byW=[...ev].sort((a,b)=>a.p.poids-b.p.poids||a.p.surf-b.p.surf);
+  return byW.find(e=>e.r.taux<=0.9)||byW.find(e=>e.r.taux<=1)||[...ev].sort((a,b)=>a.r.taux-b.r.taux)[0];
+}
+
+/* ================== Affichage ================== */
+function renderChoices(ev){
+  if(!plates().find(p=>p.ref===state.plaque)) state.plaque=NONE;
+  $("lieux").innerHTML = ref.lieux.map(l=>`<button type="button" class="chip ${state.lieuManuel&&l.nom===state.lieu?"sel":""}" data-l="${esc(l.nom)}"><div class="t">${esc(l.nom)}</div><div class="d">${fmt(l.lim)} kg/m² max</div></button>`).join("");
   const maxS=Math.max(...ref.plaques.map(p=>dims(p).w),1), maxH=Math.max(...ref.plaques.map(p=>dims(p).h),1);
-  $("plaques").innerHTML = plates().map(p=>{const d=dims(p);return `<button type="button" class="chip ${p.ref===state.plaque?"sel":""}" data-p="${esc(p.ref)}"><div class="plate-ico"><span style="width:${Math.max(10,d.w/maxS*60)}px;height:${Math.max(8,d.h/maxH*38)}px"></span></div><div class="t">${esc(p.ref)}</div><div class="dm">${esc(p.dim)}</div><div class="d">${fmt(p.surf,2)} m² · ${fmt(p.poids)} kg</div></button>`}).join("");
+  const stOf=r=>{ const e=(ev||[]).find(x=>x.p.ref===r); return e?statusOf(e.r.taux):null; };
+  $("plaques").innerHTML = plates().map(p=>{const d=dims(p), s=stOf(p.ref);return `<button type="button" class="chip ${p.ref===state.plaque?"sel":""}" data-p="${esc(p.ref)}">${s?`<i class="st ${s}" title="${s==="ok"?"convient":s==="warn"?"juste":"ne convient pas"}"></i>`:""}<div class="plate-ico"><span style="width:${Math.max(10,d.w/maxS*60)}px;height:${Math.max(8,d.h/maxH*38)}px"></span></div><div class="t">${esc(p.ref)}</div><div class="dm">${esc(p.dim)}</div><div class="d">${fmt(p.surf,2)} m² · ${fmt(p.poids)} kg</div></button>`}).join("");
   $("piedBox").classList.toggle("show",state.plaque===NONE);
   $("piedS").textContent="= "+fmt(pied.L*pied.l/10000,3)+" m² par pied";
   const c0=$("plaques").querySelector('[data-p="'+NONE+'"]');
   if(c0){ c0.querySelector(".plate-ico").outerHTML='<div class="nopl"><i></i><i></i><i></i></div>'; c0.querySelector(".dm").textContent="pied "+pied.L+" × "+pied.l+" cm"; c0.querySelector(".d").textContent=fmt(pied.L*pied.l/10000,2)+" m² · 0 kg"; }
+  $("autoPl").checked=state.auto;
 }
-function dims(p){ const m=String(p.dim).match(/(\d+(?:[.,]\d+)?)\s*(?:c?m)?\s*[x×]\s*(\d+(?:[.,]\d+)?)/i); if(m) return {w:parseFloat(m[1].replace(",",".")),h:parseFloat(m[2].replace(",","."))}; const s=Math.sqrt(p.surf)*100; return {w:s,h:s}; }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const ZNOM={galerie:"au-dessus d'une galerie technique",caniveau:"sur un caniveau",regard:"sur une trappe ou un regard (compté comme un caniveau)",sol:"sur le sol courant"};
+function renderZone(cur){
+  const z=$("zone"); $("pose").classList.toggle("show",!!pos);
+  if(!pos){
+    z.className="zone";
+    z.innerHTML = state.lieuManuel&&state.lieu ? `Emplacement choisi à la main : <b>${esc(state.lieu)}</b>. <span class="sub">Placez l'équipement sur le plan pour une vérification automatique.</span>`
+      : "Aucun emplacement choisi pour l'instant : <b>cliquez sur le plan</b>.";
+    return;
+  }
+  const an = cur&&cur.an || analyse(plates().find(p=>p.ref===state.plaque)||plates()[0]);
+  if(!an){ z.className="zone"; z.textContent=""; return; }
+  const hall = an.hall ? an.hall.nom : "Abords (hors bâtiment)";
+  const cnt={galerie:0,caniveau:0,regard:0,sol:0}; an.ap.forEach(a=>cnt[a.zone]++);
+  const pz = an.ap.some(a=>a.zone==="regard")&&!cnt.caniveau&&!cnt.galerie ? "regard" : zoneDeLieu(an.lieu);
+  let h = `<b>${esc(hall)}</b> · `;
+  if(!an.avecDim) h += `le repère est <b>${ZNOM[pz]}</b> → limite ${esc(an.lieu.nom)} : <b>${fmt(an.lieu.lim)} kg/m²</b>.`;
+  else { const parts=[]; if(cnt.galerie) parts.push(`${cnt.galerie} au-dessus d'une galerie`); if(cnt.caniveau) parts.push(`${cnt.caniveau} sur un caniveau`); if(cnt.regard) parts.push(`${cnt.regard} sur une trappe ou un regard (compté comme caniveau)`); if(cnt.sol) parts.push(`${cnt.sol} sur le sol courant`);
+    h += parts.length>1 ? `${an.n} appuis : ${parts.join(", ")}. On retient le plus défavorable → <b>${esc(an.lieu.nom)}</b> (${fmt(an.lieu.lim)} kg/m²).`
+      : `${an.n>1?"les "+an.n+" appuis sont":"l'appui est"} ${ZNOM[an.ap[0].zone]} → limite ${esc(an.lieu.nom)} : <b>${fmt(an.lieu.lim)} kg/m²</b>.`; }
+  const pr=an.ap.find(a=>a.proche);
+  if(pr) h += `<div class="sub">⚠ ${an.avecDim?"Un appui est":"Le repère est"} à moins d'1 m ${pr.proche==="galerie"?"d'une galerie":pr.proche==="regard"?"d'une trappe ou d'un regard":"d'un caniveau"} : vérifiez sur place (le plan est précis à environ 0,5 m près).</div>`;
+  if(!an.avecDim) h += `<div class="sub">Indiquez les dimensions de l'équipement (étape 2) pour vérifier chaque appui.</div>`;
+  if(state.lieuManuel) h = `Emplacement choisi à la main : <b>${esc(state.lieu)}</b>. <a href="#" id="backAuto">Revenir à la détection automatique</a><div class="sub">Détection sur le plan : ${esc(hall)}, ${esc(an.lieu.nom)}.</div>`;
+  z.className="zone "+(state.lieuManuel?"":"z-"+(pz==="regard"?"caniveau":pz));
+  z.innerHTML=h;
+  const b=$("backAuto"); if(b) b.onclick=e=>{e.preventDefault(); state.lieuManuel=false; render();};
+}
 
 function render(){
-  const lieu = ref.lieux.find(l=>l.nom===state.lieu), p = plates().find(x=>x.ref===state.plaque);
-  if(!lieu||!p||!(state.appuis>=1)) return;
-  const r = calc(p,lieu), st=statusOf(r.taux);
-  $("pp").textContent = fmt(r.parAppui)+" kg";
+  const pl=plates();
+  const okIn = state.poids>0 && state.appuis>=1;
+  const ev = okIn ? pl.map(evalPlate).filter(Boolean) : [];
+  if(state.auto && ev.length) state.plaque=choisirAuto(ev).p.ref;
+  renderChoices(ev);
+  const cur = ev.find(e=>e.p.ref===state.plaque);
+  renderZone(cur);
+  drawEq(cur);
+  $("planCard").classList.toggle("done", !!(pos || (state.lieuManuel&&state.lieu)));
+  $("step2").classList.toggle("done", okIn);
+  $("step3").classList.toggle("done", !!cur);
+  $("pp").textContent = state.poids>0 ? fmt(state.poids/state.appuis)+" kg" : "–";
+  if(!cur){
+    $("verdict").className="verdict wait";
+    const manque = !(state.poids>0) ? ["Indiquez le poids de l'équipement","Étape 2 : le poids total en kilos."]
+      : ["Où sera posé l'équipement ?","Étape 1 : cliquez sur le plan (ou choisissez l'emplacement à la main)."];
+    $("verdict").innerHTML=`<div class="ic">?</div><div><div class="vt">${manque[0]}</div><div class="vs">${manque[1]}</div></div>`;
+    ["total","limite","taux","marge","charge"].forEach(i=>$(i).textContent="–"); document.querySelector(".gauge").style.visibility=document.querySelector(".gscale").style.visibility="hidden"; $("fill").style.width="0"; $("resume").innerHTML=""; $("sols").innerHTML="";
+    $("formula").innerHTML=""; $("reco").innerHTML=""; $("cmp").innerHTML=""; $("scheme").innerHTML=""; last=null; return;
+  }
+  const {p,lieu,r,an}=cur, st=statusOf(r.taux);
+  document.querySelector(".gauge").style.visibility=document.querySelector(".gscale").style.visibility="";
   $("total").textContent = fmt(r.total);
   $("limite").textContent = fmt(lieu.lim);
   const gmax = Math.max(lieu.lim*1.5, r.total*1.05);
@@ -430,105 +637,257 @@ function render(){
   const m = lieu.lim - r.total;
   $("marge").textContent = (m>=0?"+":"")+fmt(m)+" kg/m²"; $("marge").style.color = m>=0?"var(--ok)":"var(--bad)";
   $("charge").textContent = fmt(r.charge)+" kg";
-  const V={ok:["✓","Charge admissible","La charge reste sous 90 % de la limite de l'emplacement."],
-           warn:["!","Admissible, marge faible","La charge dépasse 90 % de la limite : à valider avec prudence."],
-           bad:["✕","Limite dépassée","La charge par m² dépasse ce que supporte l'emplacement."]}[st];
+  const lieuTxt = lieu.nom.toLowerCase();
+  const V={ok:["✓","C'est bon",`Le sol supporte la charge : ${fmt(r.taux*100)} % de la limite (${lieuTxt}).`],
+           warn:["!","C'est juste",`${fmt(r.taux*100)} % de la limite (${lieuTxt}) : admissible, mais sans marge. À valider avec le service Bâtiment.`],
+           bad:["✕","Ça ne passe pas",`La charge dépasse de ${fmt(r.taux*100-100)} % ce que supporte l'emplacement (${lieuTxt}).`]}[st];
   $("verdict").className="verdict "+st;
   $("verdict").innerHTML=`<div class="ic">${V[0]}</div><div><div class="vt">${V[1]}</div><div class="vs">${V[2]}</div></div>`;
+  const lieuLabel = an ? `${esc(lieu.nom)}<div class="sub" style="margin:0">${esc(an.hall?an.hall.nom:"Abords")} · détecté sur le plan</div>` : `${esc(lieu.nom)}<div class="sub" style="margin:0">choisi à la main</div>`;
+  $("resume").innerHTML = `<li><span>Emplacement</span><b>${lieuLabel}</b></li>
+    <li><span>Plaque</span><b>${p.none?"Sans plaque (pied "+pied.L+" × "+pied.l+" cm)":esc(p.ref)}${state.auto?'<div class="sub" style="margin:0">choisie automatiquement</div>':""}</b></li>
+    <li><span>Charge sur chaque appui</span><b>${fmt(r.charge)} kg</b></li>`;
   $("formula").innerHTML = `(<code>${fmt(state.poids)}</code> kg ÷ <code>${state.appuis}</code> appuis + <code>${fmt(p.poids)}</code> kg de plaque) ÷ <code>${fmt(p.surf,2)}</code> m²<br>= ${fmt(r.charge)} kg ÷ ${fmt(p.surf,2)} m² = <b>${fmt(r.total)} kg/m²</b>`;
 
-  // recommandations
-  const all = plates().map(x=>({p:x,r:calc(x,lieu)}));
-  const okPl = all.filter(a=>a.r.taux<=1).sort((a,b)=>a.p.poids-b.p.poids);
+  // Solutions proposées (boutons qui appliquent le changement)
+  const okPl = ev.filter(a=>a.r.taux<=0.9).sort((a,b)=>a.p.poids-b.p.poids);
+  const okPl1 = ev.filter(a=>a.r.taux<=1).sort((a,b)=>a.p.poids-b.p.poids);
+  const sols=[];
+  if(st!=="ok"){
+    const alt=(okPl[0]||okPl1[0]);
+    if(alt && alt.p.ref!==p.ref) sols.push({tx:alt.p.none?`Poser <b>sans plaque</b> (${fmt(alt.r.taux*100)} % de la limite)`:`Prendre la plaque <b>${esc(alt.p.ref)}</b> (${fmt(alt.r.taux*100)} % de la limite)`, bt:"Choisir", fn:()=>{state.auto=false;state.plaque=alt.p.ref;render();}});
+    const cible = st==="bad" ? r.nmin : Math.ceil(state.poids/(lieu.lim*0.9*p.surf-p.poids));
+    if(isFinite(cible) && cible>state.appuis && cible<=60) sols.push({tx:`Répartir sur <b>${cible} appuis</b> au lieu de ${state.appuis}${state.auto?"":" avec la "+esc(p.ref)}`, bt:"Appliquer", fn:()=>{state.appuis=cible;$("appuis").value=cible;render();}});
+    const zz=zoneDeLieu(lieu), sol=lieuDeZone("sol");
+    if(an && zz!=="sol" && sol && sol.lim>lieu.lim) sols.push({tx:`Décaler l'équipement hors ${zz==="galerie"?"de la galerie":"du caniveau"} : sur le sol courant la limite passe à ${fmt(sol.lim)} kg/m²`, bt:"Voir le plan", fn:()=>{ zoomSur(pos.x,pos.y,60); $("planCard").scrollIntoView({behavior:"smooth",block:"start"}); }});
+    if(st==="bad" && !sols.length) sols.push({tx:"Aucune plaque ne suffit : demandez une étude au service Bâtiment."});
+  }
+  $("sols").innerHTML = sols.length ? `<div class="t">${st==="bad"?"Comment faire passer ?":"Pour garder de la marge :"}</div>`+sols.map((s,i)=>`<div class="sol"><span class="tx">${s.tx}</span>${s.bt?`<button class="btn small sec" data-sol="${i}">${s.bt}</button>`:""}</div>`).join("") : "";
+  $("sols").querySelectorAll("[data-sol]").forEach(b=>b.onclick=()=>sols[+b.dataset.sol].fn());
+
+  // recommandation texte (détails techniques et rapport PDF)
   let html;
   if(st!=="bad"){
-    const lighter = okPl.find(a=>a.p.poids<p.poids);
+    const lighter = okPl1.find(a=>a.p.poids<p.poids);
     html = lighter ? `Une plaque plus légère suffit : <b>${esc(lighter.p.ref)}</b> (${fmt(lighter.r.total)} kg/m², ${fmt(lighter.r.taux*100)} %).`
                    : `La plaque <b>${esc(p.ref)}</b> est la plus légère qui convient pour cette configuration.`;
   } else {
     const parts=[];
-    if(okPl.length) parts.push(`passer à la plaque <b>${esc(okPl[0].p.ref)}</b> (${fmt(okPl[0].r.total)} kg/m²)`);
+    if(okPl1.length) parts.push(`passer à la plaque <b>${esc(okPl1[0].p.ref)}</b> (${fmt(okPl1[0].r.total)} kg/m²)`);
     if(isFinite(r.nmin)) parts.push(`garder la ${esc(p.ref)} avec au moins <b>${r.nmin} points d'appui</b>`);
     else parts.push(`la ${esc(p.ref)} seule dépasse déjà la limite à vide`);
-    const best = all.filter(a=>isFinite(a.r.nmin)).sort((a,b)=>a.r.nmin-b.r.nmin)[0];
-    if(!okPl.length && best && best.p.ref!==p.ref) parts.push(`ou <b>${esc(best.p.ref)}</b> avec ${best.r.nmin} appuis`);
+    const best = ev.filter(a=>isFinite(a.r.nmin)).sort((a,b)=>a.r.nmin-b.r.nmin)[0];
+    if(!okPl1.length && best && best.p.ref!==p.ref) parts.push(`ou <b>${esc(best.p.ref)}</b> avec ${best.r.nmin} appuis`);
     html = "Pour respecter la limite : "+parts.join(", ")+".";
   }
-  html=html.replace("passer à la plaque <b>Sans plaque</b>","poser <b>sans plaque</b>").replace("Une plaque plus légère suffit : <b>Sans plaque</b>","Pas besoin de plaque : <b>sans plaque</b> suffit").replace("garder la Sans plaque avec","rester sans plaque avec");
+  html=html.replace("passer à la plaque <b>Sans plaque</b>","poser <b>sans plaque</b>").replace("Une plaque plus légère suffit : <b>Sans plaque</b>","Pas besoin de plaque : <b>sans plaque</b> suffit").replace("garder la Sans plaque avec","rester sans plaque avec").replace("La plaque <b>Sans plaque</b> est la plus légère qui convient","Pas besoin de plaque : <b>sans plaque</b> suffit");
   $("reco").innerHTML = html;
 
-  // tableau
-  const mx = Math.max(...all.map(a=>a.r.total), lieu.lim);
-  $("cmp").innerHTML = all.map(a=>{const s=statusOf(a.r.taux);return `<tr class="${a.p.ref===p.ref?"cur":""}" data-p="${esc(a.p.ref)}">
-    <td><b>${esc(a.p.ref)}</b><div class="sub" style="margin:0">${esc(a.p.dim)}</div></td>
-    <td>${fmt(a.p.surf,2)} m²</td><td>${fmt(a.p.poids)} kg</td>
+  // tableau comparatif
+  const mx = Math.max(...ev.map(a=>a.r.total), lieu.lim);
+  $("cmp").innerHTML = ev.map(a=>{const s=statusOf(a.r.taux);return `<tr class="${a.p.ref===p.ref?"cur":""}" data-p="${esc(a.p.ref)}">
+    <td><b>${esc(a.p.ref)}</b><div class="sub" style="margin:0">${esc(a.p.none?"pied "+pied.L+" × "+pied.l+" cm":a.p.dim)}</div></td>
+    <td>${fmt(a.p.surf,2)} m²</td><td>${fmt(a.p.poids)} kg</td><td>${esc(a.lieu.nom)}</td>
     <td><span class="bar" style="width:${a.r.total/mx*160}px;background:${COL[s]}"></span>${fmt(a.r.total)}</td>
     <td>${isFinite(a.r.nmin)?a.r.nmin:"—"}</td>
     <td><span class="tag ${s}">${s==="ok"?"OK":s==="warn"?"Limite":"Dépassé"}</span></td></tr>`}).join("");
-
   drawScheme(p, st);
-  last={lieu,p,r,st,all};
+  last={lieu,p,r,st,all:ev,an};
 }
 
 function drawScheme(p, st){
   const n=Math.max(1,Math.min(40,Math.round(state.appuis)));
   const W=520,H=230,pad=30;
-  // répartition sur 2 rangées si n>=4 et pair, sinon grille
   const cols = n<=3 ? n : Math.ceil(n/2), rows = n<=3 ? 1 : 2;
   const ex=pad+20, ey=pad+10, ew=W-2*ex, eh=H-2*ey;
   const d=dims(p); const sc=Math.min(ew/(cols+0.5), eh/(rows+0.6))*0.55;
   const pw=sc*(d.w/Math.max(d.w,d.h)), ph=sc*(d.h/Math.max(d.w,d.h));
   let s=`<rect x="${ex}" y="${ey}" width="${ew}" height="${eh}" rx="8" fill="#eef2f7" stroke="#b8c4d2" stroke-dasharray="5 4"/>`;
   s+=`<text x="${W/2}" y="${ey-10}" text-anchor="middle" font-size="12" fill="#6b7684">Équipement · ${fmt(state.poids)} kg</text>`;
-  let i=0;
   for(let rI=0;rI<rows;rI++){
     const inRow = rows===1? n : (rI===0? cols : n-cols);
     for(let c=0;c<inRow;c++){
       const cx = ex + ew*(c+0.5)/inRow, cy = ey + eh*(rI+0.5)/rows;
       s+=`<rect x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="3" fill="${COL[st]}" fill-opacity=".18" stroke="${COL[st]}" stroke-width="1.5"/>`;
       s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="${COL[st]}"/>`;
-      i++;
     }
   }
-  s+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#6b7684">${n} appuis · plaque ${esc(p.ref)} · ${fmt(state.poids/state.appuis)} kg + ${fmt(p.poids)} kg par appui</text>`;
+  s+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#6b7684">${n} appuis · ${p.none?"sans plaque":"plaque "+esc(p.ref)} · ${fmt(state.poids/state.appuis)} kg + ${fmt(p.poids)} kg par appui</text>`;
   $("scheme").innerHTML=s;
 }
 
-// Événements
-$("poids").value=state.poids; $("appuis").value=state.appuis;
+/* ================== Plan interactif ================== */
+const SVGNS="http://www.w3.org/2000/svg";
+const svg=$("pl"), wrap=$("plWrap");
+let vb={x:150,y:50,w:690,h:560};
+const ZC={galerie:"#9b2f9b",caniveau:"#1677d9",regard:"#1677d9",sol:"#2d7a5a"};
+function ringsD(polys){ return polys.map(p=>p.map(r=>"M"+r.map(q=>q[0]+" "+q[1]).join("L")+"Z").join("")).join(""); }
+let D={gal:"",can:"",cach:""};
+function el(tag,attrs,parent){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+let gEq, gLab;
+async function chargerPlan(){
+  const r=await fetch("plan-eurexpo.json"); if(!r.ok) throw new Error("plan introuvable");
+  PLAN=await r.json();
+  GAL=prep(PLAN.galeries); CAN=prep(PLAN.caniveaux.concat(PLAN.caniveauxCaches||[])); REG=prep(PLAN.regards||[]);
+  HALLS=PLAN.halls.map(h=>Object.assign(prep([h.poly])[0],{nom:h.nom,aire:h.aire,lab:h.lab,ori:h.ori}));
+  D.gal=ringsD(PLAN.galeries); D.can=ringsD(PLAN.caniveaux)+ringsD(PLAN.regards||[]); D.cach=ringsD(PLAN.caniveauxCaches||[]);
+  svg.innerHTML="";
+  el("rect",{x:0,y:0,width:PLAN.fond.l,height:PLAN.fond.h,fill:"#fff"},svg);
+  el("image",{href:PLAN.fond.src,x:0,y:0,width:PLAN.fond.l,height:PLAN.fond.h,preserveAspectRatio:"none"},svg);
+  el("path",{d:D.gal,fill:ZC.galerie,"fill-opacity":".45","fill-rule":"evenodd"},svg);
+  el("path",{d:D.can,fill:ZC.caniveau},svg);
+  el("path",{d:D.cach,fill:"none",stroke:ZC.caniveau,"stroke-width":".15","stroke-dasharray":".6 .4"},svg);
+  gLab=el("g",{"font-family":"Barlow, sans-serif","font-weight":"700","text-anchor":"middle",fill:"#1f3b52","paint-order":"stroke",stroke:"#fff","stroke-linejoin":"round","pointer-events":"none"},svg);
+  HALLS.filter(h=>/^Hall|Place|Accueil|Galerie/.test(h.nom)).forEach(h=>{ const t=el("text",{x:h.lab[0],y:h.lab[1]},gLab); t.textContent=h.nom; });
+  gEq=el("g",{},svg);
+  $("goHall").innerHTML='<option value="">Aller à un hall…</option>'+HALLS.filter(h=>/^Hall/.test(h.nom)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr",{numeric:true})).map(h=>`<option>${esc(h.nom)}</option>`).join("")+'<option value="*">Vue d\'ensemble</option>';
+  vb={x:PLAN.vueInitiale[0],y:PLAN.vueInitiale[1],w:PLAN.vueInitiale[2],h:PLAN.vueInitiale[3]};
+  fitAspect(); tip();
+}
+function fitAspect(){ const r=wrap.getBoundingClientRect(); if(!r.width) return; const cx=vb.x+vb.w/2, cy=vb.y+vb.h/2;
+  // garder toute la zone visible : on agrandit le côté nécessaire
+  const asp=r.height/r.width; if(vb.h/vb.w>asp) vb.w=vb.h/asp; else vb.h=vb.w*asp; vb.x=cx-vb.w/2; vb.y=cy-vb.h/2; applyVB(); }
+function applyVB(){
+  const r=wrap.getBoundingClientRect(); vb.h=vb.w*(r.height/(r.width||1));
+  svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const mpp=vb.w/(r.width||1);   // mètres par pixel écran
+  if(gLab){ gLab.setAttribute("font-size",Math.max(1.2,13*mpp)); gLab.setAttribute("stroke-width",3*mpp); gLab.style.display = vb.w<35?"none":""; gLab.querySelectorAll("text").forEach(t=>t.style.display = (!/^Hall/.test(t.textContent)&&vb.w>260)?"none":""); }
+  // barre d'échelle
+  const target=90*mpp, pw=Math.pow(10,Math.floor(Math.log10(target))), nice=[1,2,5,10].map(k=>k*pw).filter(v=>v<=target).pop()||pw;
+  $("plEch").innerHTML=`${fmt(nice)} m<i style="width:${nice/mpp}px"></i>`;
+  drawEq(last && pos ? last.all.find(e=>e.p.ref===state.plaque) : null, true);
+}
+function zoomAt(f,px,py){ const r=wrap.getBoundingClientRect(); const wx=vb.x+px/r.width*vb.w, wy=vb.y+py/r.height*vb.h;
+  const nw=Math.max(8,Math.min(1000,vb.w*f)); const k=nw/vb.w; vb.x=wx-(wx-vb.x)*k; vb.y=wy-(wy-vb.y)*k; vb.w=nw; applyVB(); }
+function zoomSur(x,y,w){ vb.w=w; const r=wrap.getBoundingClientRect(); vb.h=w*r.height/(r.width||1); vb.x=x-vb.w/2; vb.y=y-vb.h/2; applyVB(); }
+function toWorld(cx,cy){ const r=wrap.getBoundingClientRect(); return [vb.x+(cx-r.left)/r.width*vb.w, vb.y+(cy-r.top)/r.height*vb.h]; }
+function tip(){ $("plTip").style.display = pos ? "none" : ""; $("plTip").textContent = !PLAN ? "Chargement du plan…" : pos ? "Faites glisser le repère pour déplacer l'équipement · cliquez ailleurs pour le reposer" : "👆 Cliquez à l'endroit prévu · molette ou 2 doigts pour zoomer · glisser pour se déplacer"; }
+
+function drawEq(cur, vueSeule){
+  if(!gEq) return; gEq.innerHTML=""; if(!pos) return;
+  const r=wrap.getBoundingClientRect(), mpp=vb.w/(r.width||1);
+  const p = cur ? cur.p : (plates().find(x=>x.ref===state.plaque)||plates()[0]);
+  const an = cur && cur.an ? cur.an : analyse(p);
+  if(eq.L>0&&eq.W>0){ const q=quadAt(pos.x,pos.y,eq.L/2,eq.W/2,pos.a);
+    el("polygon",{points:q.map(v=>v.join(",")).join(" "),fill:"#1f5f8b","fill-opacity":".10",stroke:"#1f5f8b","stroke-width":2*mpp,"stroke-dasharray":`${6*mpp} ${4*mpp}`},gEq); }
+  if(an) an.ap.forEach(a=>{ el("polygon",{points:a.q.map(v=>v.join(",")).join(" "),fill:ZC[a.zone],"fill-opacity":".35",stroke:a.zone==="sol"?"#2d7a5a":"#c4521d","stroke-width":2*mpp},gEq); });
+  const g=el("g",{"data-drag":"1",style:"cursor:move"},gEq);
+  el("circle",{cx:pos.x,cy:pos.y,r:16*mpp,fill:"transparent"},g);
+  el("circle",{cx:pos.x,cy:pos.y,r:7*mpp,fill:"#fff",stroke:"#c4521d","stroke-width":3*mpp},g);
+  el("circle",{cx:pos.x,cy:pos.y,r:2*mpp,fill:"#c4521d"},g);
+}
+function placer(x,y,garderAngle){
+  const h=hallEn(x,y);
+  const premiere=!pos;
+  pos={x,y,a: garderAngle&&pos ? pos.a : (h?h.ori:0)};
+  if(premiere && vb.w>80) zoomSur(x,y,Math.max(35,(Math.max(eq.L,eq.W)||0)*5));
+  $("angle").value=Math.round(pos.a); tip(); render();
+}
+// Souris / doigt : clic = placer, glisser = se déplacer (ou déplacer le repère), 2 doigts = zoom
+const ptrs=new Map(); let geste=null;
+wrap.addEventListener("pointerdown",e=>{ if(e.target.closest(".pl-zoom")) return; wrap.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1) geste={type:e.target.closest("[data-drag]")?"drag":"tap", x0:e.clientX,y0:e.clientY, vb0:{...vb}, moved:false};
+  else if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; geste={type:"pinch", d0:Math.hypot(a.x-b.x,a.y-b.y), vb0:{...vb}, m0:[(a.x+b.x)/2,(a.y+b.y)/2]}; }
+});
+wrap.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)||!geste) return; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const r=wrap.getBoundingClientRect();
+  if(geste.type==="pinch" && ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y)||1; const m=[(a.x+b.x)/2,(a.y+b.y)/2];
+    const nw=Math.max(8,Math.min(1000,geste.vb0.w*geste.d0/d)); const k=nw/geste.vb0.w;
+    const wx=geste.vb0.x+(geste.m0[0]-r.left)/r.width*geste.vb0.w, wy=geste.vb0.y+(geste.m0[1]-r.top)/r.height*geste.vb0.h;
+    vb.w=nw; vb.x=wx-(m[0]-r.left)/r.width*nw; vb.y=wy-(m[1]-r.top)/r.height*(geste.vb0.h*k); applyVB(); return; }
+  const dx=e.clientX-geste.x0, dy=e.clientY-geste.y0;
+  if(!geste.moved && Math.hypot(dx,dy)<6) return;
+  geste.moved=true;
+  if(geste.type==="drag"){ const [x,y]=toWorld(e.clientX,e.clientY); pos.x=x; pos.y=y; render(); }
+  else { wrap.classList.add("pan"); vb.x=geste.vb0.x-dx/r.width*geste.vb0.w; vb.y=geste.vb0.y-dy/r.height*geste.vb0.h; applyVB(); }
+});
+const fin=e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); wrap.classList.remove("pan");
+  if(geste && geste.type==="tap" && !geste.moved && e.type==="pointerup" && PLAN){ const [x,y]=toWorld(e.clientX,e.clientY); if(!pos) state.lieuManuel=false; placer(x,y,true); }
+  if(geste && geste.type==="drag" && geste.moved){ render(); }
+  if(ptrs.size===0) geste=null; else if(geste&&geste.type==="pinch") geste={type:"none"}; };
+wrap.addEventListener("pointerup",fin); wrap.addEventListener("pointercancel",fin);
+wrap.addEventListener("wheel",e=>{ e.preventDefault(); const r=wrap.getBoundingClientRect(); zoomAt(Math.exp(e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+const zc=f=>{ const r=wrap.getBoundingClientRect(); zoomAt(f,r.width/2,r.height/2); };
+$("zIn").onclick=()=>zc(1/1.6); $("zOut").onclick=()=>zc(1.6);
+$("zFit").onclick=()=>{ if(!PLAN) return; vb={x:PLAN.vueInitiale[0],y:PLAN.vueInitiale[1],w:PLAN.vueInitiale[2],h:PLAN.vueInitiale[3]}; fitAspect(); };
+$("goHall").onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v) return; if(v==="*") return $("zFit").onclick();
+  const h=HALLS.find(x=>x.nom===v); if(!h) return; const [x0,y0,x1,y1]=h.b; vb={x:x0-8,y:y0-8,w:x1-x0+16,h:y1-y0+16}; fitAspect(); };
+new ResizeObserver(()=>applyVB()).observe(wrap);
+$("fsBtn").onclick=()=>{ const c=$("planCard"); const on=!c.classList.contains("fs"); c.classList.toggle("fs",on); $("fsBtn").textContent=on?"✕ Fermer le plein écran":"⛶ Plein écran"; document.body.style.overflow=on?"hidden":""; };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("planCard").classList.contains("fs")) $("fsBtn").onclick(); });
+const setA=a=>{ if(!pos) return; pos.a=((a%180)+180)%180; $("angle").value=Math.round(pos.a); render(); };
+$("rotM").onclick=()=>setA(pos.a-15); $("rotP").onclick=()=>setA(pos.a+15);
+$("angle").oninput=e=>{ const v=parseFloat(e.target.value); if(isFinite(v)&&pos){ pos.a=v; render(); } };
+$("rot45").onclick=()=>{ if(!pos) return; const h=hallEn(pos.x,pos.y), o=h?h.ori:0; const d=((pos.a-o)%180+180)%180; setA(d<1||d>179 ? o+90 : o); };
+$("delPos").onclick=()=>{ pos=null; tip(); render(); };
+// Aides (?)
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-aide]"); if(!b) return; const a=$(b.dataset.aide); const on=!a.classList.contains("on"); a.classList.toggle("on",on); b.setAttribute("aria-expanded",on); });
+
+/* ================== Événements de saisie ================== */
+$("poids").value=""; $("poids").placeholder="ex. 18000"; $("appuis").value=state.appuis;
 $("poids").addEventListener("input",e=>{state.poids=Math.max(0,parseFloat(e.target.value)||0);render()});
 $("appuis").addEventListener("input",e=>{const v=parseInt(e.target.value);if(v>=1){state.appuis=v;render()}});
 $("minus").onclick=()=>{state.appuis=Math.max(1,state.appuis-1);$("appuis").value=state.appuis;render()};
 $("plus").onclick=()=>{state.appuis=state.appuis+1;$("appuis").value=state.appuis;render()};
-$("lieux").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){state.lieu=b.dataset.l;renderChoices();render()}});
-$("plaques").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){state.plaque=b.dataset.p;renderChoices();render()}});
-$("cmp").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){state.plaque=b.dataset.p;renderChoices();render()}});
-
-// Projet, pied sans plaque
+$("eqL").oninput=$("eqW").oninput=()=>{ eq={L:parseFloat($("eqL").value)||0, W:parseFloat($("eqW").value)||0}; render(); };
+$("lieux").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){state.lieu=b.dataset.l;state.lieuManuel=true;render()}});
+$("plaques").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){state.plaque=b.dataset.p;state.auto=false;render()}});
+$("cmp").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){state.plaque=b.dataset.p;state.auto=false;render()}});
+$("autoPl").onchange=e=>{state.auto=e.target.checked;render()};
 $("dateP").value=new Date().toISOString().slice(0,10);
-$("piedL").oninput=$("piedl").oninput=()=>{const L=parseFloat($("piedL").value),l=parseFloat($("piedl").value); if(L>0&&l>0){pied={L:L,l:l};renderChoices();render();}};
+$("piedL").oninput=$("piedl").oninput=()=>{const L=parseFloat($("piedL").value),l=parseFloat($("piedl").value); if(L>0&&l>0){pied={L:L,l:l};render();}};
 
-// Rapport PDF : fabriqué directement dans la page (jsPDF), puis téléchargé. Plus aucun appel au script Google.
+/* ================== Rapport PDF (jsPDF, fabriqué dans la page) ================== */
 const JSPDF_URL = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm";
 let jspdfP = null;
 const chargerJsPDF = () => (jspdfP = jspdfP || import(JSPDF_URL).then(m => m.jsPDF || (m.default && m.default.jsPDF)).catch(e => { jspdfP = null; throw new Error("Module PDF non chargé (connexion ?)"); }));
-// image du site → JPEG compressé (fond blanc, largeur limitée) pour garder un PDF léger
+const chargerImg = url => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(url)); i.src = url; });
 async function imageData(url, maxW){
-  const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(url)); i.src = url; });
+  const im = await chargerImg(url);
   const k = Math.min(1, maxW / im.naturalWidth), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
   return { data: c.toDataURL("image/jpeg", 0.85), w, h };
 }
-// texte compatible avec les polices standard du PDF (espaces fines insécables → espaces normales)
-const pt = s => String(s == null ? "" : s).replace(/[  ]/g, " ").replace(/[“”]/g, '"').replace(/[’]/g, "'");
+// image du plan (fond + galeries + caniveaux + équipement) pour une zone donnée, en mètres
+let fondP=null;
+async function imagePlan(v, wpx, cur, etiquettes){
+  fondP = fondP || chargerImg(PLAN.fond.src);
+  const im = await fondP, mpx = PLAN.fond.m_par_px;
+  const hpx = Math.round(wpx*v.h/v.w), s = wpx/v.w;
+  const c=document.createElement("canvas"); c.width=wpx; c.height=hpx; const g=c.getContext("2d");
+  g.fillStyle="#fff"; g.fillRect(0,0,wpx,hpx);
+  g.drawImage(im, v.x/mpx, v.y/mpx, v.w/mpx, v.h/mpx, 0, 0, wpx, hpx);
+  g.setTransform(s,0,0,s,-v.x*s,-v.y*s);
+  g.globalAlpha=.45; g.fillStyle=ZC.galerie; g.fill(new Path2D(D.gal),"evenodd"); g.globalAlpha=1;
+  g.fillStyle=ZC.caniveau; g.fill(new Path2D(D.can));
+  const lw=1.5/s;
+  if(etiquettes){ g.font=`700 ${12/s}px Barlow, Helvetica, sans-serif`; g.textAlign="center"; g.lineWidth=3/s; g.strokeStyle="#fff"; g.fillStyle="#1f3b52";
+    HALLS.filter(h=>/^Hall/.test(h.nom)).forEach(h=>{ g.strokeText(h.nom,h.lab[0],h.lab[1]); g.fillText(h.nom,h.lab[0],h.lab[1]); }); }
+  if(pos){
+    const poly=(q,fill,stroke,dash)=>{ g.beginPath(); q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); if(fill){g.fillStyle=fill;g.fill();} if(stroke){g.strokeStyle=stroke;g.lineWidth=lw*1.3;g.setLineDash(dash?[6/s,4/s]:[]);g.stroke();g.setLineDash([]);} };
+    if(eq.L>0&&eq.W>0) poly(quadAt(pos.x,pos.y,eq.L/2,eq.W/2,pos.a),"rgba(31,95,139,.12)","#1f5f8b",true);
+    if(cur&&cur.an) cur.an.ap.forEach(a=>poly(a.q,ZC[a.zone]+"66",a.zone==="sol"?"#2d7a5a":"#c4521d"));
+    const R=Math.max(7/s, 0.6); g.beginPath(); g.arc(pos.x,pos.y,R,0,7); g.fillStyle="#fff"; g.fill(); g.lineWidth=3/s; g.strokeStyle="#c4521d"; g.stroke();
+    g.beginPath(); g.arc(pos.x,pos.y,R*0.3,0,7); g.fillStyle="#c4521d"; g.fill();
+  }
+  return { data:c.toDataURL("image/jpeg",0.85), w:wpx, h:hpx };
+}
+const pt = s => String(s == null ? "" : s).replace(/[   ]/g, " ").replace(/[“”]/g, '"').replace(/[’]/g, "'").replace(/→/g, "->").replace(/[⚠✓✕]/g, "");
 const nb = (n, d = 0) => pt(fmt(n, d));
 async function genPdf(telecharger = true){
-  if(!last) return;
+  if(!last){ $("saveMsg").textContent="Complétez d'abord les étapes 1 et 2."; return; }
   const b=$("pdfBtn"), L=last; b.disabled=true; $("saveMsg").textContent="Génération du rapport PDF…";
   try{
-    const [jsPDF, logo, plan] = await Promise.all([chargerJsPDF(),
-      imageData("LogoLyonevents_EurexpoLyon_TexteNoir_RVB.png", 600).catch(()=>null), imageData("plan-sous-sol.png", 2600).catch(()=>null)]);
+    const cur=L.all.find(e=>e.p.ref===L.p.ref);
+    const vI={x:PLAN.vueInitiale[0],y:PLAN.vueInitiale[1],w:PLAN.vueInitiale[2],h:PLAN.vueInitiale[3]};
+    let vZ=null;
+    if(pos){ const ext=Math.max(40,(Math.max(eq.L,eq.W)||0)*3); vZ={x:pos.x-ext/2,y:pos.y-ext*0.36,w:ext,h:ext*0.72}; }
+    const [jsPDF, logo, plan1, plan2] = await Promise.all([chargerJsPDF(),
+      imageData("LogoLyonevents_EurexpoLyon_TexteNoir_RVB.png", 600).catch(()=>null),
+      PLAN ? imagePlan(vI, pos?1500:2600, cur, true).catch(()=>null) : null,
+      PLAN&&vZ ? imagePlan(vZ, 1500, cur, false).catch(()=>null) : null]);
     const doc = new jsPDF({ unit:"mm", format:"a4" });
     const W = 210, M = 16, CW = W - 2*M;
     const C = { ink:[24,33,43], muted:[93,107,120], line:[213,220,227], soft:[244,246,248], accent:[31,95,139],
@@ -537,7 +896,6 @@ async function genPdf(telecharger = true){
     const projet = $("projet").value.trim(), libelle = $("libelle").value.trim(), dP = $("dateP").value;
     const dFr = dP ? dP.split("-").reverse().join("/") : "";
     let y = M;
-    // En-tête
     if(logo){ const h = 11, w = Math.min(62, h * logo.w / logo.h); doc.addImage(logo.data, "JPEG", M, y, w, w * logo.h / logo.w); }
     doc.setFont("helvetica","bold"); doc.setFontSize(15); col(C.ink); doc.text("Rapport de descente de charges", W - M, y + 5, { align:"right" });
     doc.setFont("helvetica","normal"); doc.setFontSize(9.5); col(C.muted); doc.text(pt("Eurexpo – charge par point d'appui ramenée au m²"), W - M, y + 10.5, { align:"right" });
@@ -549,16 +907,18 @@ async function genPdf(telecharger = true){
     y += 5;
     const titre = t => { doc.setFont("helvetica","bold"); doc.setFontSize(9); col(C.muted); doc.text(pt(t.toUpperCase()), M, y); y += 2.5; doc.setDrawColor(...C.line); doc.line(M, y, W - M, y); y += 5.5; };
     const ligne = (k, v) => { doc.setFont("helvetica","normal"); doc.setFontSize(10.5); col(C.muted); doc.text(pt(k), M, y); doc.setFont("helvetica","bold"); col(C.ink); doc.text(pt(v), W - M, y, { align:"right" }); y += 6.5; };
-    // Données d'entrée
     titre("Données d'entrée");
     ligne("Poids de l'équipement", nb(state.poids) + " kg");
     ligne("Nombre de points d'appui", String(state.appuis));
+    if(eq.L>0&&eq.W>0) ligne("Dimensions au sol", nb(eq.L,1) + " × " + nb(eq.W,1) + " m");
     ligne("Poids par point d'appui sans plaque", nb(L.r.parAppui) + " kg");
-    ligne("Emplacement", L.lieu.nom + " (limite " + nb(L.lieu.lim) + " kg/m²)");
+    if(L.an){ const cnt={galerie:0,caniveau:0,regard:0,sol:0}; L.an.ap.forEach(a=>cnt[a.zone]++);
+      ligne("Position", (L.an.hall?L.an.hall.nom:"Abords (hors bâtiment)") + " – détectée sur le plan");
+      if(L.an.avecDim) ligne("Appuis", [cnt.galerie&&cnt.galerie+" sur galerie",cnt.caniveau&&cnt.caniveau+" sur caniveau",cnt.regard&&cnt.regard+" sur trappe/regard",cnt.sol&&cnt.sol+" sur sol courant"].filter(Boolean).join(", ")); }
+    ligne("Emplacement retenu", L.lieu.nom + " (limite " + nb(L.lieu.lim) + " kg/m²)" + (L.an?"":" – choisi à la main"));
     ligne("Plaque de répartition", L.p.none ? "Sans plaque (pied " + pied.L + " × " + pied.l + " cm)" : L.p.ref + " (" + L.p.dim + ")");
     ligne("Surface d'appui / poids plaque", nb(L.p.surf, 2) + " m² / " + nb(L.p.poids) + " kg");
     y += 3;
-    // Résultat
     titre("Résultat");
     const st = L.st, fg = C[st], bg = C[st + "S"];
     col(bg, true); doc.roundedRect(M, y, CW, 24, 3, 3, "F");
@@ -568,7 +928,6 @@ async function genPdf(telecharger = true){
     doc.setFontSize(10); doc.text("kg/m²", W - M - 6, y + 11, { align:"right" });
     doc.setFont("helvetica","normal"); doc.setFontSize(9); col(C.muted); doc.text(pt("limite " + nb(L.lieu.lim) + " kg/m² – taux " + nb(L.r.taux * 100) + " %"), W - M - 6, y + 18, { align:"right" });
     y += 31;
-    // jauge
     const gmax = Math.max(L.lieu.lim * 1.5, L.r.total * 1.05);
     col(C.line, true); doc.roundedRect(M, y, CW, 3.5, 1.7, 1.7, "F");
     col(fg, true); doc.roundedRect(M, y, Math.max(3.5, CW * Math.min(1, L.r.total / gmax)), 3.5, 1.7, 1.7, "F");
@@ -579,28 +938,31 @@ async function genPdf(telecharger = true){
     const reco = doc.splitTextToSize(pt($("reco").textContent), CW - 8);
     doc.setDrawColor(...C.line); doc.setLineDashPattern([1.2, 1], 0); doc.roundedRect(M, y, CW, reco.length * 5 + 6, 2, 2, "S"); doc.setLineDashPattern([], 0);
     doc.text(reco, M + 4, y + 6); y += reco.length * 5 + 13;
-    // Comparatif
     titre("Comparatif des solutions");
-    const cols = [{ t:"Plaque", w:44 }, { t:"Surface", w:22, r:1 }, { t:"Poids", w:22, r:1 }, { t:"kg/m²", w:30, r:1 }, { t:"Appuis mini", w:30, r:1 }, { t:"Statut", w:30, r:1 }];
+    const cols = [{ t:"Plaque", w:40 }, { t:"Surface", w:20, r:1 }, { t:"Poids", w:20, r:1 }, { t:"Emplacement", w:34, r:1 }, { t:"kg/m²", w:18, r:1 }, { t:"Appuis mini", w:22, r:1 }, { t:"Statut", w:24, r:1 }];
     const cell = (txt, i, yy) => { let x = M; for(let k = 0; k < i; k++) x += cols[k].w; if(cols[i].r) doc.text(txt, x + cols[i].w - 2, yy, { align:"right" }); else doc.text(txt, x + 2, yy); };
-    doc.setFont("helvetica","bold"); doc.setFontSize(8.5); col(C.muted); cols.forEach((c, i) => cell(c.t.toUpperCase(), i, y)); y += 2.5;
+    doc.setFont("helvetica","bold"); doc.setFontSize(8); col(C.muted); cols.forEach((c, i) => cell(c.t.toUpperCase(), i, y)); y += 2.5;
     doc.setDrawColor(...C.line); doc.setLineWidth(0.3); doc.line(M, y, W - M, y); y += 5;
     L.all.forEach(a => {
-      const s = statusOf(a.r.taux), cur = a.p.ref === L.p.ref;
-      if(cur){ col([227,238,246], true); doc.rect(M, y - 4.5, CW, 10.5, "F"); }
+      if(y > 280){ doc.addPage(); y = M + 6; }
+      const s = statusOf(a.r.taux), cur2 = a.p.ref === L.p.ref;
+      if(cur2){ col([227,238,246], true); doc.rect(M, y - 4.5, CW, 10.5, "F"); }
       doc.setFont("helvetica","bold"); doc.setFontSize(10); col(C.ink); cell(pt(a.p.ref), 0, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(8); col(C.muted); cell(pt(a.p.none ? "pied " + pied.L + " × " + pied.l + " cm" : a.p.dim), 0, y + 4);
-      doc.setFontSize(10); col(C.ink);
-      cell(nb(a.p.surf, 2) + " m²", 1, y); cell(nb(a.p.poids) + " kg", 2, y); cell(nb(a.r.total), 3, y); cell(isFinite(a.r.nmin) ? String(a.r.nmin) : "—", 4, y);
-      doc.setFont("helvetica","bold"); col(C[s]); cell(s === "ok" ? "OK" : s === "warn" ? "Limite" : "Dépassé", 5, y);
+      doc.setFontSize(9.5); col(C.ink);
+      cell(nb(a.p.surf, 2) + " m²", 1, y); cell(nb(a.p.poids) + " kg", 2, y); cell(pt(a.lieu.nom), 3, y); cell(nb(a.r.total), 4, y); cell(isFinite(a.r.nmin) ? String(a.r.nmin) : "—", 5, y);
+      doc.setFont("helvetica","bold"); col(C[s]); cell(s === "ok" ? "OK" : s === "warn" ? "Limite" : "Dépassé", 6, y);
       y += 6.5; doc.setDrawColor(...C.line); doc.line(M, y - 0.5, W - M, y - 0.5); y += 4;
     });
-    // Page 2 : plan du sous-sol (paysage)
+    // Page plan (paysage) : vue d'ensemble + zoom sur l'emplacement
     doc.addPage("a4", "landscape"); const PW = 297, PH = 210; y = M;
-    doc.setFont("helvetica","bold"); doc.setFontSize(14); col(C.ink); doc.text(pt("Plan du parc – sous-sol"), M, y + 4); y += 10;
-    if(plan){ const mw = PW - 2*M, mh = PH - y - 22, k = Math.min(mw / plan.w, mh / plan.h), w = plan.w * k, h = plan.h * k;
-      doc.addImage(plan.data, "JPEG", M + (mw - w) / 2, y, w, h); y += h + 6; }
-    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); col(C.muted); doc.text(pt("Traits bleus : caniveaux – traits noirs doubles : galeries techniques."), M, y);
+    doc.setFont("helvetica","bold"); doc.setFontSize(14); col(C.ink); doc.text(pt("Position sur le plan d'Eurexpo"), M, y + 4); y += 10;
+    const caseImg=(im,x,yy,mw,mh,leg)=>{ if(!im) return; const k=Math.min(mw/im.w,mh/im.h), w=im.w*k, h=im.h*k; doc.addImage(im.data,"JPEG",x+(mw-w)/2,yy,w,h); doc.setDrawColor(...C.line); doc.rect(x+(mw-w)/2,yy,w,h); doc.setFont("helvetica","normal"); doc.setFontSize(9); col(C.muted); doc.text(pt(leg),x+(mw-w)/2,yy+h+5); };
+    const mh = PH - y - 26;
+    if(plan2){ const mw=(PW-2*M-8)/2; caseImg(plan1,M,y,mw,mh,"Vue d'ensemble"); caseImg(plan2,M+mw+8,y,mw,mh,"Zoom sur l'emplacement ("+nb(vZ.w)+" m de large)"); }
+    else caseImg(plan1,M,y,PW-2*M,mh,"Vue d'ensemble – position non indiquée sur le plan");
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); col(C.muted);
+    doc.text(pt("En bleu : caniveaux – en violet : galeries techniques – rectangles : plaques sous les appuis (rouge = sur caniveau ou galerie). Plan précis à environ 0,5 m : vérifier sur place."), M, PH - 14);
     const now = new Date(), gen = now.toLocaleDateString("fr-FR") + " " + now.toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
     doc.setFontSize(8); doc.text(pt("Rapport généré le " + gen + " par le calculateur de descente de charges."), M, PH - 8);
     const name = "Descente de charges - " + (projet || "projet").replace(/[\\/:*?"<>|]/g, "-") + " - " + (dFr ? dFr.replace(/\//g, "-") : now.toLocaleDateString("fr-FR").replace(/\//g, "-")) + ".pdf";
@@ -616,27 +978,36 @@ $("pdfBtn").onclick=()=>genPdf();
 window.dcRapportPdf = () => genPdf(false); // contrôle : fabrique le PDF sans le télécharger
 $("pdfBtn").addEventListener("mouseenter",()=>chargerJsPDF().catch(()=>{}),{once:true});
 
-// Enregistrement dans Firebase (collection DcHistorique)
+/* ================== Enregistrement (Firebase, collection DcHistorique) ================== */
 $("saveCalc").onclick=async()=>{
-  if(!last) return;
+  if(!last){ $("saveMsg").textContent="Complétez d'abord les étapes 1 et 2."; return; }
   const btn=$("saveCalc"); btn.disabled=true; $("saveMsg").textContent="Enregistrement…";
   const d={projet:$("projet").value.slice(0,200), dateProjet:$("dateP").value, libelle:$("libelle").value.slice(0,300),
     poids:state.poids, appuis:state.appuis, lieu:last.lieu.nom, limite:last.lieu.lim, plaque:last.p.ref, dimPlaque:String(last.p.dim),
     sansPlaque:!!last.p.none, surface:last.p.surf, poidsPlaque:last.p.poids,
     chargeAppui:Math.round(last.r.charge), total:Math.round(last.r.total), taux:last.r.taux,
     statut:last.st==="ok"?"OK":last.st==="warn"?"Limite":"Dépassé", date:F.serverTimestamp()};
+  // position sur le plan (champ « pos ») : si les règles Firestore ne l'acceptent pas encore, on enregistre sans
+  const avecPos = pos ? Object.assign({}, d, {pos:{x:Math.round(pos.x*100)/100, y:Math.round(pos.y*100)/100, a:Math.round(pos.a),
+    L:eq.L||0, W:eq.W||0, hall:last.an&&last.an.hall?last.an.hall.nom:"", auto:!!last.an}}) : d;
+  // si les règles refusent le champ « pos », on réessaie sans (le calcul est enregistré quand même)
+  let sansPos=false;
+  const ecrire=()=>F.addDoc(F.collection(db,"DcHistorique"),avecPos).catch(e=>{
+    if(e && e.code==="permission-denied" && avecPos!==d){ sansPos=true; return F.addDoc(F.collection(db,"DcHistorique"),d); }
+    throw e; });
   try{
     await ensureAuth();
-    const w=F.addDoc(F.collection(db,"DcHistorique"),d);
+    const w=ecrire();
     // hors connexion, l'écriture part au retour du réseau : on n'attend pas la réponse du serveur
     await Promise.race([w, wait(2500)]);
     btn.disabled=false; $("libelle").value="";
-    $("saveMsg").textContent = navigator.onLine===false ? "✓ Calcul enregistré sur l'appareil : envoi automatique au retour du réseau." : "✓ Calcul enregistré dans l'historique.";
-    w.catch(e=>{$("saveMsg").textContent="Erreur : "+fbErr(e);});
+    const ok=()=>$("saveMsg").textContent = navigator.onLine===false ? "✓ Calcul enregistré sur l'appareil : envoi automatique au retour du réseau."
+      : sansPos ? "✓ Calcul enregistré (sans la position sur le plan : règles Firestore à mettre à jour)." : "✓ Calcul enregistré dans l'historique.";
+    ok(); w.then(ok, e=>{$("saveMsg").textContent="Erreur : "+fbErr(e);});
   }catch(e){btn.disabled=false;$("saveMsg").textContent="Erreur : "+fbErr(e);}
 };
 
-// Historique
+/* ================== Historique ================== */
 let HIST=[];
 onSnap(F.query(F.collection(db,"DcHistorique"),F.orderBy("date","desc"),F.limit(100)),{includeMetadataChanges:true},s=>{
   HIST=s.docs.map(d=>Object.assign({id:d.id,_pend:d.metadata.hasPendingWrites},d.data({serverTimestamps:"estimate"})));
@@ -644,31 +1015,27 @@ onSnap(F.query(F.collection(db,"DcHistorique"),F.orderBy("date","desc"),F.limit(
     const dt=h.date&&h.date.toDate?h.date.toDate():null;
     return `<tr data-h="${i}"><td>${dt?dt.toLocaleDateString("fr-FR")+" "+dt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):""}${h._pend?" ⏳":""}</td>
       <td>${esc(h.projet||"")}${h.dateProjet?'<div class="sub" style="margin:0">'+esc(new Date(h.dateProjet).toLocaleDateString("fr-FR"))+'</div>':""}</td>
-      <td>${esc(h.libelle||"")}</td><td>${fmt(h.poids)} kg</td><td>${h.appuis}</td><td>${esc(h.lieu)}</td>
+      <td>${esc(h.libelle||"")}</td><td>${fmt(h.poids)} kg</td><td>${h.appuis}</td><td>${esc(h.lieu)}${h.pos&&h.pos.hall?'<div class="sub" style="margin:0">📍 '+esc(h.pos.hall)+'</div>':h.pos?'<div class="sub" style="margin:0">📍 sur le plan</div>':""}</td>
       <td>${esc(h.plaque)}</td><td>${fmt(h.total)}</td><td><span class="tag ${s}">${esc(h.statut)}</span></td></tr>`}).join("")
     : '<tr><td colspan="9" class="sub">Aucun calcul enregistré pour l\'instant.</td></tr>';
   $("net").textContent = s.metadata.fromCache && navigator.onLine===false ? "hors connexion" : "";
 },e=>{ $("hist").innerHTML='<tr><td colspan="9" class="sub">Historique indisponible : '+esc(fbErr(e))+'</td></tr>'; });
 $("hist").addEventListener("click",e=>{
   const tr=e.target.closest("[data-h]"); if(!tr) return; const h=HIST[+tr.dataset.h];
-  state.poids=h.poids; state.appuis=h.appuis; state.lieu=h.lieu; $("poids").value=h.poids; $("appuis").value=h.appuis;
+  state.poids=h.poids; state.appuis=h.appuis; $("poids").value=h.poids; $("appuis").value=h.appuis;
   $("projet").value=h.projet||""; if(h.dateProjet) $("dateP").value=h.dateProjet; $("libelle").value=h.libelle||"";
+  state.auto=false;
   if(h.sansPlaque){ state.plaque=NONE; const m=String(h.dimPlaque||"").match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)/); if(m){pied={L:+m[1],l:+m[2]};$("piedL").value=pied.L;$("piedl").value=pied.l;} }
   else state.plaque=h.plaque;
-  renderChoices(); render(); window.scrollTo({top:0,behavior:"smooth"}); toast("Calcul rechargé");
+  if(h.pos && isFinite(h.pos.x)){
+    pos={x:h.pos.x,y:h.pos.y,a:h.pos.a||0}; eq={L:h.pos.L||0,W:h.pos.W||0};
+    $("eqL").value=eq.L||""; $("eqW").value=eq.W||""; $("angle").value=pos.a;
+    state.lieuManuel=h.pos.auto===false; state.lieu=h.lieu; if(PLAN) zoomSur(pos.x,pos.y,80);
+  } else { pos=null; state.lieu=h.lieu; state.lieuManuel=true; }
+  tip(); render(); window.scrollTo({top:0,behavior:"smooth"}); toast("Calcul rechargé");
 });
 
-// Plan du parc
-let zw=1600;
-function setZ(w){zw=Math.max(600,Math.min(5000,w));$("zImg").style.width=zw+"px";}
-$("planBox").onclick=()=>{ if(!$("zImg").src) return; $("zoom").classList.add("open"); setZ(Math.max(window.innerWidth-20,1200)); };
-$("zIn").onclick=()=>setZ(zw*1.3); $("zOut").onclick=()=>setZ(zw/1.3);
-$("zClose").onclick=()=>$("zoom").classList.remove("open");
-{ const url="plan-sous-sol.png", im=new Image(); im.src=url; im.alt="Plan du sous-sol d'Eurexpo";
-  im.onerror=()=>{ $("planBox").firstChild.textContent="Plan indisponible."; };
-  $("planLoad").replaceWith(im); $("zImg").src=url; }
-
-// Références : Firebase (DcConfig/refs), valeurs du classeur en secours
+/* ================== Références : Firebase (DcConfig/refs), valeurs du classeur en secours ================== */
 let premier=true;
 function appliquerRefs(d){
   ref={plaques:(d.plaques||[]).map(p=>({ref:String(p.ref),dim:String(p.dim||""),surf:+p.surf,poids:+p.poids})).filter(p=>p.ref&&p.surf>0),
@@ -676,11 +1043,12 @@ function appliquerRefs(d){
   if(!ref.plaques.length) ref.plaques=DEFAUT.plaques.slice(); if(!ref.lieux.length) ref.lieux=DEFAUT.lieux.slice();
   $("refMaj").textContent = d.maj ? "· mises à jour le "+new Date(d.maj).toLocaleDateString("fr-FR") : "";
   if(premier){ premier=false; const l=$("loading"); if(l) l.remove(); }
-  renderChoices(); render();
+  render();
 }
 onSnap(F.doc(db,"DcConfig","refs"), s=>appliquerRefs(s.exists()?s.data():DEFAUT), e=>{ appliquerRefs(DEFAUT); toast("Références Firebase indisponibles : valeurs par défaut"); });
+chargerPlan().then(()=>render()).catch(e=>{ $("plTip").textContent="Plan indisponible : "+e.message; });
 
-// Édition des références (code Bâtiment, le même que les autres applis)
+/* ================== Édition des références (code Bâtiment, le même que les autres applis) ================== */
 const BAT_SHA="1a1bf0b0d9da883d9e2f3f627632e35710fec6cbe64692bfdd9b024ea168f4f7";
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
@@ -721,4 +1089,5 @@ $("saveRefs").onclick=async()=>{
 };
 </script>
 </body>
+
 </html>

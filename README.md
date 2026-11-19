@@ -7,6 +7,11 @@ Application web (GitHub Pages) qui calcule la charge par point d'appui ramenée 
   - `DcHistorique` : calculs enregistrés, affichés dans la carte « Historique » (clic sur une ligne = recharger le calcul).
   - En secours, l'appli reprend les valeurs du classeur (4 plaques KSI, 3 emplacements).
 - Règles Firestore : bloc `firestore-descente-charges.rules`, publié dans les règles du projet le 9 nov. 2026.
-- Rapport PDF : toujours fabriqué par le script Google « Calculateur Descente de Charges » (`genererRapport`) à partir des données envoyées, puis téléchargé (rien dans Drive).
+- Rapport PDF : fabriqué dans la page (jsPDF), avec la position sur le plan (vue d'ensemble + zoom). Rien dans Drive.
 - Le Google Sheet « Calculateur Descente de Charges » n'est plus lu par l'appli ; il reste comme archive.
-- Plan du sous-sol : `plan-sous-sol.png` (caniveaux en bleu, galeries techniques en noir). `/v2/` redirige vers la racine.
+- Plan interactif (depuis le 19 nov. 2026) : on clique à l'endroit prévu, l'appli détecte le hall et l'emplacement (caniveau, au-dessus galerie, sol) sous **chaque appui** si les dimensions de l'équipement sont saisies.
+  - `plan-eurexpo.json` : géométrie en mètres tirée du PDF AutoCAD « BatiScript_plan_de_masse » (échelle 1/800) : calques `CANIVEAUX-*` (caniveaux, et petits éléments < 1,5 m = trappes/regards, comptés comme caniveau), `CONTOUR HACHURE` (galeries techniques), `MUR-*` (contours des halls, approchés).
+  - `plan-fond.webp` : fond de plan (0,25 m par pixel). Précision de la détection : environ 0,5 m ; alerte si un appui est à moins d'1 m d'un caniveau ou d'une galerie.
+  - La position est enregistrée dans le champ `pos` de `DcHistorique` (règles à jour dans `firestore-descente-charges.rules`). Tant que les règles ne sont pas republiées, le calcul est enregistré sans la position.
+  - Pour mettre le plan à jour : refaire l'extraction depuis un nouveau PDF du même plan AutoCAD (mêmes calques).
+- Ancien plan `plan-sous-sol.png` : plus utilisé par la page (gardé en archive). `/v2/` redirige vers la racine.
