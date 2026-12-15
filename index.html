@@ -155,6 +155,13 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 40px;display:grid;grid-tem
 .sol{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .sol .tx{flex:1}
 .sol .btn{white-space:nowrap}
+.qte{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.qte .t{font-weight:700;font-size:14px;margin-bottom:6px}
+.qte table td{padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.qte table td.nq{font-size:18px;font-weight:700;width:52px;text-align:left}
+.qte .tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding:8px 8px 0;font-size:14px}
+.qte details{margin-top:8px}.qte summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.qte .det td{font-size:13px;padding:5px 8px}
 .reco{border:1px dashed var(--hover);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.5}
 .reco b{color:var(--accent)}
 details.tech{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
@@ -311,12 +318,13 @@ button,input,select{color:inherit}
     <div class="verdict wait" id="verdict"></div>
     <ul class="resume" id="resume"></ul>
     <div class="big">
-      <span class="n" id="total">–</span><span class="u">kg/m² sous chaque appui</span>
+      <span class="n" id="total">–</span><span class="u" id="unite">kg/m² sous chaque appui</span>
       <span class="lim">Limite : <b id="limite">–</b> kg/m²</span>
     </div>
     <div class="gauge"><div class="fill" id="fill"></div><div class="mark" id="mark"></div></div>
     <div class="gscale"><span>0</span><span id="gmax"></span></div>
     <div class="sols" id="sols"></div>
+    <div class="qte" id="qte" hidden></div>
     <details class="tech" id="tech">
       <summary>Détails techniques</summary>
       <div class="kpis">
@@ -575,6 +583,33 @@ function choisirAuto(ev){
   const byW=[...ev].sort((a,b)=>a.p.poids-b.p.poids||a.p.surf-b.p.surf);
   return byW.find(e=>e.r.taux<=0.9)||byW.find(e=>e.r.taux<=1)||[...ev].sort((a,b)=>a.r.taux-b.r.taux)[0];
 }
+/* Plaques adaptées à chaque appui (choix automatique, équipement placé sur le plan avec ses dimensions) :
+   chaque appui reçoit la plaque la plus légère qui convient pour ce qu'il y a dessous. Par sécurité, un appui
+   à moins d'1 m d'un caniveau, d'une trappe ou d'une galerie est compté dessus (plan précis à ~0,5 m). */
+function panache(){
+  if(!pos||!PLAN||state.lieuManuel||!(eq.L>0&&eq.W>0)||!(state.poids>0)||Math.round(state.appuis)<2) return null;
+  const A=plates().map(p=>({p,an:analyse(p)})).filter(x=>x.an);
+  if(!A.length) return null;
+  const n=A[0].an.n, ap=[];
+  for(let i=0;i<n;i++){
+    const c=A.map(({p,an})=>{ const a=an.ap[i]; const z=a.zone!=="sol"?a.zone:(a.proche||"sol");
+      const lieu=lieuDeZone(z==="regard"?"caniveau":z); return {p,a,z,lieu,r:calc(p,lieu)}; });
+    ap.push(Object.assign({i:i+1}, choisirAuto(c)));
+  }
+  const gov=ap.reduce((m,x)=>!m||x.r.taux>m.r.taux?x:m,null);
+  const base=A.find(x=>x.p.ref===gov.p.ref).an;
+  return {ap, gov, an:{ap:ap.map(x=>Object.assign({},x.a,{num:x.i})), lieu:gov.lieu, avecDim:true, n, hall:base.hall, zz:base.zz, pan:true}};
+}
+// quantitatif des plaques à prévoir
+function quantitatif(cur){
+  const m=new Map(), add=(p,k)=>{ const e=m.get(p.ref)||{p,n:0}; e.n+=k; m.set(p.ref,e); };
+  if(cur.pan) cur.pan.ap.forEach(x=>add(x.p,1)); else add(cur.p, Math.round(state.appuis));
+  const L=[...m.values()].sort((a,b)=>(a.p.none?1:0)-(b.p.none?1:0)||b.p.poids-a.p.poids);
+  return {L, nPl:L.filter(e=>!e.p.none).reduce((s,e)=>s+e.n,0), kg:L.reduce((s,e)=>s+e.n*e.p.poids,0)};
+}
+const qteTxt=q=>q.L.map(e=>e.p.none?`${e.n} appui${e.n>1?"s":""} sans plaque`:`${e.n} × ${e.p.ref}`).join(" + ");
+const ZEFF={galerie:"Galerie",caniveau:"Caniveau",regard:"Trappe / regard",sol:"Sol courant"};
+function zoneEff(x){ return x.a.zone!=="sol" ? ZEFF[x.a.zone] : x.a.proche ? ZEFF[x.a.proche]+" à moins d'1 m" : ZEFF.sol; }
 
 /* ================== Affichage ================== */
 function renderChoices(ev){
@@ -606,10 +641,10 @@ function renderZone(cur){
   let h = `<b>${esc(hall)}</b> · `;
   if(!an.avecDim) h += `le repère est <b>${ZNOM[pz]}</b> → limite ${esc(an.lieu.nom)} : <b>${fmt(an.lieu.lim)} kg/m²</b>.`;
   else { const parts=[]; if(cnt.galerie) parts.push(`${cnt.galerie} au-dessus d'une galerie`); if(cnt.caniveau) parts.push(`${cnt.caniveau} sur un caniveau`); if(cnt.regard) parts.push(`${cnt.regard} sur une trappe ou un regard (compté comme caniveau)`); if(cnt.sol) parts.push(`${cnt.sol} sur le sol courant`);
-    h += parts.length>1 ? `${an.n} appuis : ${parts.join(", ")}. On retient le plus défavorable → <b>${esc(an.lieu.nom)}</b> (${fmt(an.lieu.lim)} kg/m²).`
+    h += parts.length>1 ? `${an.n} appuis : ${parts.join(", ")}. ${an.pan?"Chaque appui reçoit la plaque adaptée à ce qu'il y a dessous (détail dans « Plaques à prévoir »).":`On retient le plus défavorable → <b>${esc(an.lieu.nom)}</b> (${fmt(an.lieu.lim)} kg/m²).`}`
       : `${an.n>1?"les "+an.n+" appuis sont":"l'appui est"} ${ZNOM[an.ap[0].zone]} → limite ${esc(an.lieu.nom)} : <b>${fmt(an.lieu.lim)} kg/m²</b>.`; }
   if(an.zz){ const zt={galerie:"passe au-dessus d'une galerie technique",caniveau:"touche un caniveau",regard:"touche une trappe ou un regard",sol:"est entièrement sur le sol courant"}[an.zz];
-    h += `<div class="sub">▭ Zone tracée de ${fmt(eq.L,1)} × ${fmt(eq.W,1)} m : elle ${zt}.${an.zz!=="sol"?" Par sécurité, on retient la limite la plus faible trouvée dans toute la zone.":""}</div>`; }
+    h += `<div class="sub">▭ Zone tracée de ${fmt(eq.L,1)} × ${fmt(eq.W,1)} m : elle ${zt}.${an.zz!=="sol"?(an.pan?" Chaque appui est vérifié selon ce qu'il y a dessous.":" Par sécurité, on retient la limite la plus faible trouvée dans toute la zone."):""}</div>`; }
   const pr=an.ap.find(a=>a.proche);
   if(pr) h += `<div class="sub">⚠ ${an.avecDim?"Un appui est":"Le repère est"} à moins d'1 m ${pr.proche==="galerie"?"d'une galerie":pr.proche==="regard"?"d'une trappe ou d'un regard":"d'un caniveau"} : vérifiez sur place (le plan est précis à environ 0,5 m près).</div>`;
   if(!an.avecDim) h += `<div class="sub">Indiquez les dimensions de l'équipement (étape 2) pour vérifier chaque appui.</div>`;
@@ -623,9 +658,11 @@ function render(){
   const pl=plates();
   const okIn = state.poids>0 && state.appuis>=1;
   const ev = okIn ? pl.map(evalPlate).filter(Boolean) : [];
-  if(state.auto && ev.length) state.plaque=choisirAuto(ev).p.ref;
+  const uni = ev.length ? choisirAuto(ev) : null;   // même plaque sous tous les appuis
+  const pan = state.auto && ev.length ? panache() : null;
+  if(state.auto && ev.length) state.plaque = pan ? pan.gov.p.ref : uni.p.ref;
   renderChoices(ev);
-  const cur = ev.find(e=>e.p.ref===state.plaque);
+  const cur = pan ? {p:pan.gov.p, lieu:pan.gov.lieu, r:pan.gov.r, an:pan.an, pan} : ev.find(e=>e.p.ref===state.plaque);
   renderZone(cur);
   drawEq(cur);
   $("planCard").classList.toggle("done", !!(pos || (state.lieuManuel&&state.lieu)));
@@ -638,7 +675,7 @@ function render(){
       : ["Où sera posé l'équipement ?","Étape 1 : cliquez sur le plan (ou choisissez l'emplacement à la main)."];
     $("verdict").innerHTML=`<div class="ic">?</div><div><div class="vt">${manque[0]}</div><div class="vs">${manque[1]}</div></div>`;
     ["total","limite","taux","marge","charge"].forEach(i=>$(i).textContent="–"); document.querySelector(".gauge").style.visibility=document.querySelector(".gscale").style.visibility="hidden"; $("fill").style.width="0"; $("resume").innerHTML=""; $("sols").innerHTML="";
-    $("formula").innerHTML=""; $("reco").innerHTML=""; $("cmp").innerHTML=""; $("scheme").innerHTML=""; last=null; return;
+    $("formula").innerHTML=""; $("reco").innerHTML=""; $("cmp").innerHTML=""; $("scheme").innerHTML=""; $("qte").hidden=true; last=null; return;
   }
   const {p,lieu,r,an}=cur, st=statusOf(r.taux);
   document.querySelector(".gauge").style.visibility=document.querySelector(".gscale").style.visibility="";
@@ -660,9 +697,23 @@ function render(){
   $("verdict").className="verdict "+st;
   $("verdict").innerHTML=`<div class="ic">${V[0]}</div><div><div class="vt">${V[1]}</div><div class="vs">${V[2]}</div></div>`;
   const lieuLabel = an ? `${esc(lieu.nom)}<div class="sub" style="margin:0">${esc(an.hall?an.hall.nom:"Abords")} · détecté sur le plan</div>` : `${esc(lieu.nom)}<div class="sub" style="margin:0">choisi à la main</div>`;
-  $("resume").innerHTML = `<li><span>Emplacement</span><b>${lieuLabel}</b></li>
-    <li><span>Plaque</span><b>${p.none?"Sans plaque (pied "+pied.L+" × "+pied.l+" cm)":esc(p.ref)}${state.auto?'<div class="sub" style="margin:0">choisie automatiquement</div>':""}</b></li>
-    <li><span>Charge sur chaque appui</span><b>${fmt(r.charge)} kg</b></li>`;
+  const qte = quantitatif(cur);
+  const mixte = pan && qte.L.length>1;
+  $("unite").textContent = mixte ? "kg/m² sous l'appui le plus sollicité" : "kg/m² sous chaque appui";
+  $("resume").innerHTML = `<li><span>Emplacement${mixte?" le plus défavorable":""}</span><b>${lieuLabel}</b></li>
+    <li><span>Plaque${mixte?"s":""}</span><b>${mixte?esc(qteTxt(qte))+'<div class="sub" style="margin:0">adaptées à chaque appui</div>':(p.none?"Sans plaque (pied "+pied.L+" × "+pied.l+" cm)":esc(p.ref))+(state.auto?'<div class="sub" style="margin:0">choisie automatiquement</div>':"")}</b></li>
+    <li><span>Charge sur ${mixte?"l'appui le plus sollicité":"chaque appui"}</span><b>${fmt(r.charge)} kg</b></li>`;
+  // Quantitatif des plaques à prévoir
+  const nAp=Math.round(state.appuis);
+  let qh = `<div class="t">Plaques à prévoir</div><table>` + qte.L.map(e=>`<tr><td class="nq">${e.n}</td><td>${e.p.none?`<b>Sans plaque</b><div class="sub" style="margin:0">appui${e.n>1?"s":""} posé${e.n>1?"s":""} directement (pied ${pied.L} × ${pied.l} cm)</div>`:`<b>${esc(e.p.ref)}</b><div class="sub" style="margin:0">${esc(e.p.dim)} · ${fmt(e.p.poids)} kg pièce</div>`}</td><td>${e.p.none?"":fmt(e.n*e.p.poids)+" kg"}</td></tr>`).join("") + `</table>`;
+  qh += `<div class="tot"><span>Total : ${qte.nPl} plaque${qte.nPl>1?"s":""}</span><span>${fmt(qte.kg)} kg</span></div>`;
+  if(pan){
+    if(mixte && uni) qh += `<div class="sub">Au lieu de ${uni.p.none?nAp+" appuis sans plaque":nAp+" × "+esc(uni.p.ref)+" ("+fmt(nAp*uni.p.poids)+" kg)"} avec la même plaque partout. Chaque appui reçoit seulement la plaque qu'il lui faut ; un appui à moins d'1 m d'un caniveau ou d'une galerie est compté dessus par sécurité.</div>`;
+    qh += `<details><summary>Détail appui par appui (numéros sur le plan)</summary><table class="det">` + pan.ap.map(x=>{const s=statusOf(x.r.taux);
+      return `<tr><td>n° ${x.i}</td><td>${esc(zoneEff(x))}</td><td>${x.p.none?"sans plaque":esc(x.p.ref)}</td><td>${fmt(x.r.total)} / ${fmt(x.lieu.lim)} kg/m²</td><td><span class="tag ${s}">${s==="ok"?"OK":s==="warn"?"Limite":"Dépassé"}</span></td></tr>`}).join("") + `</table></details>`;
+  } else if(state.auto) qh += `<div class="sub">Même plaque sous les ${nAp} appuis. Placez l'équipement sur le plan avec ses dimensions (étape 2) pour ne mettre de plaque que là où il en faut.</div>`;
+  else qh += `<div class="sub">Plaque choisie à la main : la même sous les ${nAp} appuis. Cochez « Choisir la plaque automatiquement » pour adapter la plaque à chaque appui.</div>`;
+  $("qte").innerHTML = qh; $("qte").hidden=false;
   $("formula").innerHTML = `(<code>${fmt(state.poids)}</code> kg ÷ <code>${state.appuis}</code> appuis + <code>${fmt(p.poids)}</code> kg de plaque) ÷ <code>${fmt(p.surf,2)}</code> m²<br>= ${fmt(r.charge)} kg ÷ ${fmt(p.surf,2)} m² = <b>${fmt(r.total)} kg/m²</b>`;
 
   // Solutions proposées (boutons qui appliquent le changement)
@@ -697,6 +748,7 @@ function render(){
     html = "Pour respecter la limite : "+parts.join(", ")+".";
   }
   html=html.replace("passer à la plaque <b>Sans plaque</b>","poser <b>sans plaque</b>").replace("Une plaque plus légère suffit : <b>Sans plaque</b>","Pas besoin de plaque : <b>sans plaque</b> suffit").replace("garder la Sans plaque avec","rester sans plaque avec").replace("La plaque <b>Sans plaque</b> est la plus légère qui convient","Pas besoin de plaque : <b>sans plaque</b> suffit");
+  if(mixte) html = `Plaques adaptées à chaque appui : <b>${esc(qteTxt(qte))}</b> (${qte.nPl} plaque${qte.nPl>1?"s":""}, ${fmt(qte.kg)} kg).` + (st==="bad" ? " "+html : "");
   if(st==="bad") html += ` Si aucune solution ne convient : contactez <b>${CONTACT}</b> (service Bâtiment).`;
   $("reco").innerHTML = html;
 
@@ -708,28 +760,34 @@ function render(){
     <td><span class="bar" style="width:${a.r.total/mx*160}px;background:${COL[s]}"></span>${fmt(a.r.total)}</td>
     <td>${isFinite(a.r.nmin)?a.r.nmin:"—"}</td>
     <td><span class="tag ${s}">${s==="ok"?"OK":s==="warn"?"Limite":"Dépassé"}</span></td></tr>`}).join("");
-  drawScheme(p, st);
-  last={lieu,p,r,st,all:ev,an};
+  drawScheme(p, st, pan);
+  last={lieu,p,r,st,all:ev,an,pan,qte,uni};
 }
 
-function drawScheme(p, st){
+function drawScheme(p, st, pan){
   const n=Math.max(1,Math.min(40,Math.round(state.appuis)));
   const W=520,H=230,pad=30;
   const cols = n<=3 ? n : Math.ceil(n/2), rows = n<=3 ? 1 : 2;
   const ex=pad+20, ey=pad+10, ew=W-2*ex, eh=H-2*ey;
   const d=dims(p); const sc=Math.min(ew/(cols+0.5), eh/(rows+0.6))*0.55;
-  const pw=sc*(d.w/Math.max(d.w,d.h)), ph=sc*(d.h/Math.max(d.w,d.h));
-  let s=`<rect x="${ex}" y="${ey}" width="${ew}" height="${eh}" rx="8" fill="#eef2f7" stroke="#b8c4d2" stroke-dasharray="5 4"/>`;
+    let s=`<rect x="${ex}" y="${ey}" width="${ew}" height="${eh}" rx="8" fill="#eef2f7" stroke="#b8c4d2" stroke-dasharray="5 4"/>`;
   s+=`<text x="${W/2}" y="${ey-10}" text-anchor="middle" font-size="12" fill="#6b7684">Équipement · ${fmt(state.poids)} kg</text>`;
+  const mixte = pan && pan.ap.length===n && new Set(pan.ap.map(x=>x.p.ref)).size>1;
+  const maxD = mixte ? Math.max(...pan.ap.map(x=>Math.max(dims(x.p).w,dims(x.p).h))) : Math.max(d.w,d.h);
+  let k=0;
   for(let rI=0;rI<rows;rI++){
     const inRow = rows===1? n : (rI===0? cols : n-cols);
     for(let c=0;c<inRow;c++){
       const cx = ex + ew*(c+0.5)/inRow, cy = ey + eh*(rI+0.5)/rows;
-      s+=`<rect x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="3" fill="${COL[st]}" fill-opacity=".18" stroke="${COL[st]}" stroke-width="1.5"/>`;
-      s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="${COL[st]}"/>`;
+      const x = mixte ? pan.ap[k] : null, dd = x ? dims(x.p) : d, sx = x ? statusOf(x.r.taux) : st;
+      const w = sc*dd.w/maxD, h = sc*dd.h/maxD;
+      s+=`<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="3" fill="${COL[sx]}" fill-opacity=".18" stroke="${COL[sx]}" stroke-width="1.5"/>`;
+      s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="${COL[sx]}"/>`;
+      if(mixte) s+=`<text x="${cx}" y="${cy+Math.max(h/2,6)+12}" text-anchor="middle" font-size="10.5" fill="#6b7684">n° ${x.i} · ${x.p.none?"sans":esc(x.p.ref)}</text>`;
+      k++;
     }
   }
-  s+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#6b7684">${n} appuis · ${p.none?"sans plaque":"plaque "+esc(p.ref)} · ${fmt(state.poids/state.appuis)} kg + ${fmt(p.poids)} kg par appui</text>`;
+  s+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#6b7684">${n} appuis · ${mixte?"plaques adaptées à chaque appui":p.none?"sans plaque":"plaque "+esc(p.ref)} · ${fmt(state.poids/state.appuis)} kg${mixte?"":" + "+fmt(p.poids)+" kg"} par appui</text>`;
   $("scheme").innerHTML=s;
 }
 
@@ -789,6 +847,7 @@ function drawEq(cur, vueSeule){
     const zc = pos.zone&&an&&an.zz ? (an.zz==="sol"?"#2d7a5a":"#c4521d") : "#1f5f8b";
     el("polygon",{points:q.map(v=>v.join(",")).join(" "),fill:zc,"fill-opacity":pos.zone?".16":".10",stroke:zc,"stroke-width":(pos.zone?2.5:2)*mpp,"stroke-dasharray":pos.zone?"none":`${6*mpp} ${4*mpp}`},gEq); }
   if(an) an.ap.forEach(a=>{ el("polygon",{points:a.q.map(v=>v.join(",")).join(" "),fill:ZC[a.zone],"fill-opacity":".35",stroke:a.zone==="sol"?"#2d7a5a":"#c4521d","stroke-width":2*mpp},gEq); });
+  if(an&&an.pan) an.ap.forEach(a=>{ const t=el("text",{x:a.x,y:a.y+4*mpp,"text-anchor":"middle","font-size":11*mpp,"font-weight":700,fill:"#1f3b52",stroke:"#fff","stroke-width":3*mpp,"paint-order":"stroke","pointer-events":"none"},gEq); t.textContent=a.num; });
   const g=el("g",{"data-drag":"1",style:"cursor:move"},gEq);
   el("circle",{cx:pos.x,cy:pos.y,r:16*mpp,fill:"transparent"},g);
   el("circle",{cx:pos.x,cy:pos.y,r:7*mpp,fill:"#fff",stroke:"#c4521d","stroke-width":3*mpp},g);
@@ -907,6 +966,8 @@ async function imagePlan(v, wpx, cur, etiquettes){
     const poly=(q,fill,stroke,dash)=>{ g.beginPath(); q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); if(fill){g.fillStyle=fill;g.fill();} if(stroke){g.strokeStyle=stroke;g.lineWidth=lw*1.3;g.setLineDash(dash?[6/s,4/s]:[]);g.stroke();g.setLineDash([]);} };
     if(eq.L>0&&eq.W>0) poly(quadAt(pos.x,pos.y,eq.L/2,eq.W/2,pos.a),"rgba(31,95,139,.12)","#1f5f8b",true);
     if(cur&&cur.an) cur.an.ap.forEach(a=>poly(a.q,ZC[a.zone]+"66",a.zone==="sol"?"#2d7a5a":"#c4521d"));
+    if(!etiquettes&&cur&&cur.an&&cur.an.pan){ g.font=`700 ${30/s}px Helvetica, sans-serif`; g.textAlign="center"; g.textBaseline="middle"; g.lineWidth=6/s; g.strokeStyle="#fff"; g.fillStyle="#1f3b52";
+      cur.an.ap.forEach(a=>{ g.strokeText(a.num,a.x,a.y); g.fillText(a.num,a.x,a.y); }); g.textBaseline="alphabetic"; }
     const R=Math.max(7/s, 0.6); g.beginPath(); g.arc(pos.x,pos.y,R,0,7); g.fillStyle="#fff"; g.fill(); g.lineWidth=3/s; g.strokeStyle="#c4521d"; g.stroke();
     g.beginPath(); g.arc(pos.x,pos.y,R*0.3,0,7); g.fillStyle="#c4521d"; g.fill();
   }
@@ -918,7 +979,8 @@ async function genPdf(telecharger = true){
   if(!last){ $("saveMsg").textContent="Complétez d'abord les étapes 1 et 2."; return; }
   const b=$("pdfBtn"), L=last; b.disabled=true; $("saveMsg").textContent="Génération du rapport PDF…";
   try{
-    const cur=L.all.find(e=>e.p.ref===L.p.ref);
+    const cur=L.pan ? {p:L.p, an:L.an} : L.all.find(e=>e.p.ref===L.p.ref);
+    const mixte=!!(L.pan && L.qte.L.length>1);
     const vI={x:PLAN.vueInitiale[0],y:PLAN.vueInitiale[1],w:PLAN.vueInitiale[2],h:PLAN.vueInitiale[3]};
     let vZ=null;
     if(pos){ const ext=Math.max(40,(Math.max(eq.L,eq.W)||0)*3); vZ={x:pos.x-ext/2,y:pos.y-ext*0.36,w:ext,h:ext*0.72}; }
@@ -954,9 +1016,10 @@ async function genPdf(telecharger = true){
       ligne("Position", (L.an.hall?L.an.hall.nom:"Abords (hors bâtiment)") + " – détectée sur le plan");
       if(L.an.avecDim) ligne("Appuis", [cnt.galerie&&cnt.galerie+" sur galerie",cnt.caniveau&&cnt.caniveau+" sur caniveau",cnt.regard&&cnt.regard+" sur trappe/regard",cnt.sol&&cnt.sol+" sur sol courant"].filter(Boolean).join(", ")); }
     if(L.an&&L.an.zz) ligne("Zone tracée sur le plan", nb(eq.L,1) + " × " + nb(eq.W,1) + " m – " + {galerie:"au-dessus d'une galerie",caniveau:"touche un caniveau",regard:"touche une trappe/regard",sol:"sur sol courant"}[L.an.zz]);
-    ligne("Emplacement retenu", L.lieu.nom + " (limite " + nb(L.lieu.lim) + " kg/m²)" + (L.an?"":" – choisi à la main"));
-    ligne("Plaque de répartition", L.p.none ? "Sans plaque (pied " + pied.L + " × " + pied.l + " cm)" : L.p.ref + " (" + L.p.dim + ")");
-    ligne("Surface d'appui / poids plaque", nb(L.p.surf, 2) + " m² / " + nb(L.p.poids) + " kg");
+    ligne(mixte?"Emplacement le plus défavorable":"Emplacement retenu", L.lieu.nom + " (limite " + nb(L.lieu.lim) + " kg/m²)" + (L.an?"":" – choisi à la main"));
+    if(mixte) ligne("Plaques de répartition", "adaptées à chaque appui (voir quantitatif)");
+    else { ligne("Plaque de répartition", L.p.none ? "Sans plaque (pied " + pied.L + " × " + pied.l + " cm)" : L.p.ref + " (" + L.p.dim + ")");
+      ligne("Surface d'appui / poids plaque", nb(L.p.surf, 2) + " m² / " + nb(L.p.poids) + " kg"); }
     y += 3;
     titre("Résultat");
     const st = L.st, fg = C[st], bg = C[st + "S"];
@@ -973,11 +1036,49 @@ async function genPdf(telecharger = true){
     const xm = M + CW * L.lieu.lim / gmax; doc.setDrawColor(...C.ink); doc.setLineWidth(0.6); doc.line(xm, y - 1.5, xm, y + 5);
     doc.setFontSize(7.5); col(C.muted); doc.text("Limite", xm, y - 2.5, { align:"center" }); y += 11;
     doc.setFontSize(10); col(C.ink);
-    doc.text(pt("Calcul : (" + nb(state.poids) + " kg ÷ " + state.appuis + " appuis + " + nb(L.p.poids) + " kg) ÷ " + nb(L.p.surf, 2) + " m² = " + nb(L.r.total) + " kg/m²"), M, y); y += 7;
+    doc.text(pt((mixte ? "Appui le plus sollicité (n° " + L.pan.gov.i + ", " + (L.p.none ? "sans plaque" : L.p.ref) + ") : " : "Calcul : ") + "(" + nb(state.poids) + " kg ÷ " + state.appuis + " appuis + " + nb(L.p.poids) + " kg) ÷ " + nb(L.p.surf, 2) + " m² = " + nb(L.r.total) + " kg/m²"), M, y); y += 7;
     const reco = doc.splitTextToSize(pt($("reco").textContent), CW - 8);
     doc.setDrawColor(...C.line); doc.setLineDashPattern([1.2, 1], 0); doc.roundedRect(M, y, CW, reco.length * 5 + 6, 2, 2, "S"); doc.setLineDashPattern([], 0);
     doc.text(reco, M + 4, y + 6); y += reco.length * 5 + 13;
-    titre("Comparatif des solutions");
+    // Quantitatif des plaques à prévoir
+    if(y > 225){ doc.addPage(); y = M + 6; }
+    titre("Quantitatif des plaques à prévoir");
+    const nAp = Math.round(state.appuis);
+    L.qte.L.forEach(e => {
+      doc.setFont("helvetica","bold"); doc.setFontSize(12); col(C.ink); doc.text(String(e.n), M + 2, y);
+      doc.setFontSize(10.5); doc.text(pt(e.p.none ? "Sans plaque" : e.p.ref), M + 14, y);
+      doc.setFont("helvetica","normal"); doc.setFontSize(9); col(C.muted);
+      doc.text(pt(e.p.none ? "appui" + (e.n>1?"s":"") + " posé" + (e.n>1?"s":"") + " directement (pied " + pied.L + " × " + pied.l + " cm)" : e.p.dim + " – " + nb(e.p.poids) + " kg pièce"), M + 58, y);
+      doc.setFont("helvetica","bold"); doc.setFontSize(10.5); col(C.ink); if(!e.p.none) doc.text(nb(e.n * e.p.poids) + " kg", W - M - 2, y, { align:"right" });
+      y += 3; doc.setDrawColor(...C.line); doc.setLineWidth(0.3); doc.line(M, y, W - M, y); y += 5.5;
+    });
+    col(C.soft, true); doc.rect(M, y - 4.5, CW, 8, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(10.5); col(C.ink);
+    doc.text(pt("Total : " + L.qte.nPl + " plaque" + (L.qte.nPl>1?"s":"") + " pour " + nAp + " appuis"), M + 2, y); doc.text(nb(L.qte.kg) + " kg", W - M - 2, y, { align:"right" }); y += 8;
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); col(C.muted);
+    const qn = L.pan
+      ? (mixte && L.uni ? "Au lieu de " + (L.uni.p.none ? nAp + " appuis sans plaque" : nAp + " × " + L.uni.p.ref + " (" + nb(nAp * L.uni.p.poids) + " kg)") + " avec la même plaque partout. " : "")
+        + "Chaque appui reçoit la plaque la plus légère qui convient pour ce qu'il y a dessous ; un appui à moins d'1 m d'un caniveau, d'une trappe ou d'une galerie est compté dessus par sécurité. Appuis répartis régulièrement sur le pourtour de l'équipement (numéros sur le plan) : vérifier sur place."
+      : "Même plaque sous tous les appuis" + (L.an && !L.an.avecDim ? " (dimensions de l'équipement non saisies)." : state.auto ? "." : " (plaque choisie à la main).");
+    const qnl = doc.splitTextToSize(pt(qn), CW); doc.text(qnl, M, y); y += qnl.length * 3.8 + 4;
+    if(L.pan){
+      const cq = [{ t:"Appui", w:18 }, { t:"Sous l'appui", w:52 }, { t:"Plaque", w:40 }, { t:"kg/m²", w:20, r:1 }, { t:"Limite", w:22, r:1 }, { t:"Statut", w:26, r:1 }];
+      const cellq = (txt, i, yy) => { let x = M; for(let k = 0; k < i; k++) x += cq[k].w; if(cq[i].r) doc.text(txt, x + cq[i].w - 2, yy, { align:"right" }); else doc.text(txt, x + 2, yy); };
+      if(y > 262){ doc.addPage(); y = M + 6; }
+      doc.setFont("helvetica","bold"); doc.setFontSize(8); col(C.muted); cq.forEach((c, i) => cellq(c.t.toUpperCase(), i, y)); y += 2.5;
+      doc.setDrawColor(...C.line); doc.line(M, y, W - M, y); y += 4.5;
+      L.pan.ap.forEach(x => {
+        if(y > 282){ doc.addPage(); y = M + 6; }
+        const s = statusOf(x.r.taux);
+        doc.setFont("helvetica","normal"); doc.setFontSize(9); col(C.ink);
+        cellq("n° " + x.i, 0, y); cellq(pt(zoneEff(x)), 1, y); cellq(pt(x.p.none ? "sans plaque" : x.p.ref), 2, y); cellq(nb(x.r.total), 3, y); cellq(nb(x.lieu.lim), 4, y);
+        doc.setFont("helvetica","bold"); col(C[s]); cellq(s === "ok" ? "OK" : s === "warn" ? "Limite" : "Dépassé", 5, y);
+        y += 2; doc.setDrawColor(...C.line); doc.line(M, y, W - M, y); y += 4.5;
+      });
+      y += 4;
+    }
+    if(y > 250){ doc.addPage(); y = M + 6; }
+    titre(L.pan ? "Comparatif : même plaque sous tous les appuis" : "Comparatif des solutions");
     const cols = [{ t:"Plaque", w:40 }, { t:"Surface", w:20, r:1 }, { t:"Poids", w:20, r:1 }, { t:"Emplacement", w:34, r:1 }, { t:"kg/m²", w:18, r:1 }, { t:"Appuis mini", w:22, r:1 }, { t:"Statut", w:24, r:1 }];
     const cell = (txt, i, yy) => { let x = M; for(let k = 0; k < i; k++) x += cols[k].w; if(cols[i].r) doc.text(txt, x + cols[i].w - 2, yy, { align:"right" }); else doc.text(txt, x + 2, yy); };
     doc.setFont("helvetica","bold"); doc.setFontSize(8); col(C.muted); cols.forEach((c, i) => cell(c.t.toUpperCase(), i, y)); y += 2.5;
@@ -1001,7 +1102,7 @@ async function genPdf(telecharger = true){
     if(plan2){ const mw=(PW-2*M-8)/2; caseImg(plan1,M,y,mw,mh,"Vue d'ensemble"); caseImg(plan2,M+mw+8,y,mw,mh,"Zoom sur l'emplacement ("+nb(vZ.w)+" m de large)"); }
     else caseImg(plan1,M,y,PW-2*M,mh,"Vue d'ensemble – position non indiquée sur le plan");
     doc.setFont("helvetica","normal"); doc.setFontSize(9); col(C.muted);
-    doc.text(pt("En bleu : caniveaux – en violet : galeries techniques – rectangles : plaques sous les appuis (rouge = sur caniveau ou galerie). Plan précis à environ 0,5 m : vérifier sur place."), M, PH - 14);
+    doc.text(pt("En bleu : caniveaux – en violet : galeries techniques – rectangles : plaques sous les appuis (rouge = sur caniveau ou galerie)" + (L.pan ? ", numéros = appuis du quantitatif" : "") + ". Plan précis à environ 0,5 m : vérifier sur place."), M, PH - 17, { maxWidth: PW - 2*M });
     const now = new Date(), gen = now.toLocaleDateString("fr-FR") + " " + now.toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
     doc.setFontSize(8); doc.text(pt("Rapport généré le " + gen + " par le calculateur de descente de charges."), M, PH - 8);
     const name = "Descente de charges - " + (projet || "projet").replace(/[\\/:*?"<>|]/g, "-") + " - " + (dFr ? dFr.replace(/\//g, "-") : now.toLocaleDateString("fr-FR").replace(/\//g, "-")) + ".pdf";
