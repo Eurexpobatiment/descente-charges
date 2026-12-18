@@ -655,6 +655,7 @@ function renderZone(cur){
 }
 
 function render(){
+  majZoneBtn();
   const pl=plates();
   const okIn = state.poids>0 && state.appuis>=1;
   const ev = okIn ? pl.map(evalPlate).filter(Boolean) : [];
@@ -901,8 +902,11 @@ function tracerZone(p0,p1){
   $("eqL").value=eq.L||""; $("eqW").value=eq.W||""; $("angle").value=0;
   render();
 }
-function setZoneMode(on){ zoneMode=on; wrap.classList.toggle("zmode",on); $("zoneBtn").classList.toggle("on",on); $("zoneBtn").setAttribute("aria-pressed",on); $("zoneBtn").textContent=on?"✕ Annuler le tracé":"▭ Tracer une zone"; tip(); }
-$("zoneBtn").onclick=()=>setZoneMode(!zoneMode);
+// Bouton zone : « Tracer une zone » → (pendant le tracé) « Annuler le tracé » → (zone dessinée) « Effacer la zone »
+function majZoneBtn(){ const b=$("zoneBtn"); b.classList.toggle("on",zoneMode); b.setAttribute("aria-pressed",zoneMode); b.textContent = zoneMode ? "✕ Annuler le tracé" : pos&&pos.zone ? "✕ Effacer la zone" : "▭ Tracer une zone"; }
+function setZoneMode(on){ zoneMode=on; wrap.classList.toggle("zmode",on); majZoneBtn(); tip(); }
+function effacerZone(){ if(pos&&pos.zone){ eq={L:0,W:0}; $("eqL").value=""; $("eqW").value=""; pos=null; } }
+$("zoneBtn").onclick=()=>{ if(zoneMode){ effacerZone(); setZoneMode(false); render(); } else if(pos&&pos.zone){ effacerZone(); majZoneBtn(); tip(); render(); } else setZoneMode(true); };
 const zc=f=>{ const r=wrap.getBoundingClientRect(); zoomAt(f,r.width/2,r.height/2); };
 $("zIn").onclick=()=>zc(1/1.6); $("zOut").onclick=()=>zc(1.6);
 $("zFit").onclick=()=>{ if(!PLAN) return; vb={x:PLAN.vueInitiale[0],y:PLAN.vueInitiale[1],w:PLAN.vueInitiale[2],h:PLAN.vueInitiale[3]}; fitAspect(); };
@@ -910,7 +914,7 @@ $("goHall").onchange=e=>{ const v=e.target.value; e.target.value=""; if(!v) retu
   const h=HALLS.find(x=>x.nom===v); if(!h) return; const [x0,y0,x1,y1]=h.b; vb={x:x0-8,y:y0-8,w:x1-x0+16,h:y1-y0+16}; fitAspect(); };
 new ResizeObserver(()=>applyVB()).observe(wrap);
 $("fsBtn").onclick=()=>{ const c=$("planCard"); const on=!c.classList.contains("fs"); c.classList.toggle("fs",on); $("fsBtn").textContent=on?"✕ Fermer le plein écran":"⛶ Plein écran"; document.body.style.overflow=on?"hidden":""; };
-document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(zoneMode){ setZoneMode(false); return; } if($("planCard").classList.contains("fs")) $("fsBtn").onclick(); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if(zoneMode){ $("zoneBtn").onclick(); return; } if($("planCard").classList.contains("fs")) $("fsBtn").onclick(); });
 const setA=a=>{ if(!pos) return; pos.a=((a%180)+180)%180; $("angle").value=Math.round(pos.a); render(); };
 $("rotM").onclick=()=>setA(pos.a-15); $("rotP").onclick=()=>setA(pos.a+15);
 $("angle").oninput=e=>{ const v=parseFloat(e.target.value); if(isFinite(v)&&pos){ pos.a=v; render(); } };
