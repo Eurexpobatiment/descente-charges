@@ -836,7 +836,7 @@ function zoomAt(f,px,py){ const r=wrap.getBoundingClientRect(); const wx=vb.x+px
   const nw=Math.max(8,Math.min(1000,vb.w*f)); const k=nw/vb.w; vb.x=wx-(wx-vb.x)*k; vb.y=wy-(wy-vb.y)*k; vb.w=nw; applyVB(); }
 function zoomSur(x,y,w){ vb.w=w; const r=wrap.getBoundingClientRect(); vb.h=w*r.height/(r.width||1); vb.x=x-vb.w/2; vb.y=y-vb.h/2; applyVB(); }
 function toWorld(cx,cy){ const r=wrap.getBoundingClientRect(); return [vb.x+(cx-r.left)/r.width*vb.w, vb.y+(cy-r.top)/r.height*vb.h]; }
-function tip(){ $("plTip").style.display = pos&&!zoneMode ? "none" : ""; $("plTip").textContent = !PLAN ? "Chargement du plan…" : zoneMode ? "▭ Appuyez puis faites glisser pour dessiner la zone de l'équipement (coin à coin) · Échap pour annuler" : pos ? "Faites glisser le repère pour déplacer l'équipement · cliquez ailleurs pour le reposer" : "👆 Cliquez à l'endroit prévu · molette ou 2 doigts pour zoomer · glisser pour se déplacer"; }
+function tip(){ $("plTip").style.display = pos&&!zoneMode ? "none" : ""; $("plTip").textContent = !PLAN ? "Chargement du plan…" : zoneMode ? "▭ Appuyez puis faites glisser pour dessiner la zone de l'équipement d'un coin à l'autre · Échap pour annuler" : pos ? "Faites glisser le repère pour déplacer l'équipement · cliquez ailleurs pour le reposer" : "👆 Cliquez à l'endroit prévu · molette ou 2 doigts pour zoomer · glisser pour se déplacer"; }
 
 function drawEq(cur, vueSeule){
   if(!gEq) return; gEq.innerHTML=""; if(!pos) return;
@@ -845,7 +845,8 @@ function drawEq(cur, vueSeule){
   const an = cur && cur.an ? cur.an : analyse(p);
   if(eq.L>0&&eq.W>0){ const q=quadAt(pos.x,pos.y,eq.L/2,eq.W/2,pos.a);
     const zc = pos.zone&&an&&an.zz ? (an.zz==="sol"?"#2d7a5a":"#c4521d") : "#1f5f8b";
-    el("polygon",{points:q.map(v=>v.join(",")).join(" "),fill:zc,"fill-opacity":pos.zone?".16":".10",stroke:zc,"stroke-width":(pos.zone?2.5:2)*mpp,"stroke-dasharray":pos.zone?"none":`${6*mpp} ${4*mpp}`},gEq); }
+    el("polygon",{points:q.map(v=>v.join(",")).join(" "),fill:zc,"fill-opacity":pos.zone?".16":".10",stroke:zc,"stroke-width":(pos.zone?2.5:2)*mpp,"stroke-dasharray":pos.zone?"none":`${6*mpp} ${4*mpp}`},gEq);
+    if(pos.zone){ const yh=Math.min(...q.map(v=>v[1])); const t=el("text",{x:pos.x,y:yh-6*mpp,"text-anchor":"middle","font-size":12*mpp,"font-weight":700,fill:"#1f3b52",stroke:"#fff","stroke-width":3*mpp,"paint-order":"stroke","pointer-events":"none"},gEq); t.textContent=`${fmt(eq.L,1)} × ${fmt(eq.W,1)} m`; } }
   if(an) an.ap.forEach(a=>{ el("polygon",{points:a.q.map(v=>v.join(",")).join(" "),fill:ZC[a.zone],"fill-opacity":".35",stroke:a.zone==="sol"?"#2d7a5a":"#c4521d","stroke-width":2*mpp},gEq); });
   if(an&&an.pan) an.ap.forEach(a=>{ const t=el("text",{x:a.x,y:a.y+4*mpp,"text-anchor":"middle","font-size":11*mpp,"font-weight":700,fill:"#1f3b52",stroke:"#fff","stroke-width":3*mpp,"paint-order":"stroke","pointer-events":"none"},gEq); t.textContent=a.num; });
   const g=el("g",{"data-drag":"1",style:"cursor:move"},gEq);
@@ -891,16 +892,13 @@ const fin=e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); wrap
   if(ptrs.size===0) geste=null; else if(geste&&geste.type==="pinch") geste={type:"none"}; };
 wrap.addEventListener("pointerup",fin); wrap.addEventListener("pointercancel",fin);
 wrap.addEventListener("wheel",e=>{ e.preventDefault(); const r=wrap.getBoundingClientRect(); zoomAt(Math.exp(e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top); },{passive:false});
-// Zone : rectangle dessiné coin à coin, orienté comme le hall où il commence
+// Zone : rectangle dessiné coin à coin, tel qu'on le voit à l'écran (il suit la souris)
 function tracerZone(p0,p1){
-  const h=hallEn(p0[0],p0[1]), a=h?h.ori:0, [c,s]=rot(a);
-  const dx=p1[0]-p0[0], dy=p1[1]-p0[1];
-  const du=dx*c+dy*s, dv=-dx*s+dy*c;
   const r1=v=>Math.round(v*10)/10;
-  eq={L:r1(Math.abs(du)), W:r1(Math.abs(dv))};
-  pos={x:p0[0]+dx/2, y:p0[1]+dy/2, a, zone:true};
+  eq={L:r1(Math.abs(p1[0]-p0[0])), W:r1(Math.abs(p1[1]-p0[1]))};
+  pos={x:(p0[0]+p1[0])/2, y:(p0[1]+p1[1])/2, a:0, zone:true};
   state.lieuManuel=false;
-  $("eqL").value=eq.L||""; $("eqW").value=eq.W||""; $("angle").value=Math.round(a);
+  $("eqL").value=eq.L||""; $("eqW").value=eq.W||""; $("angle").value=0;
   render();
 }
 function setZoneMode(on){ zoneMode=on; wrap.classList.toggle("zmode",on); $("zoneBtn").classList.toggle("on",on); $("zoneBtn").setAttribute("aria-pressed",on); $("zoneBtn").textContent=on?"✕ Annuler le tracé":"▭ Tracer une zone"; tip(); }
